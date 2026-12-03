@@ -31,7 +31,7 @@
     "@types/node": "^26.6.5",
     "eslint": "^10.13.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-playwright": "^2.12.1",
+    "eslint-plugin-playwright": "^2.12.2",
     "prettier": "^3.9.10",
     "serverest": "3.2.2",
     "typescript": "~6.0.0",

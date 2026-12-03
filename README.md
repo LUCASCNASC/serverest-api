@@ -177,33 +177,39 @@ A pipeline fica em [`.github/workflows/testes-api.yml`](.github/workflows/testes
 Disponibilidade pública (informativa)
 Lint e tipos ──► Smoke (PR) ──► Regressão em 2 shards
                          └────► Relatório consolidado
-Agendada: regressão completa ou flaky hunt + monitoramento de concorrência
+Agendada: regressão completa ou flaky hunt + concorrência + auditoria
 ```
 
-| Job                            | Gatilho                        | O que faz                                                                                                                                                                |
-| ------------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Disponibilidade da API**     | Todos                          | Verifica `/usuarios`, `/produtos` e `/carrinhos` no serviço público; é informativa e não bloqueia a suíte isolada.                                                       |
-| **Lint e tipos**               | Todos                          | Executa `npm run verificar` e bloqueia a validação quando tipos, lint ou formatação falham.                                                                              |
-| **Smoke**                      | Pull Request e execução manual | Executa `@smoke` com 1 worker na instância local efêmera.                                                                                                                |
-| **Regressão**                  | Pull Request e push em `main`  | Executa `@critical` + `@regression` em 2 shards independentes; o caso de concorrência opt-in é ignorado por padrão.                                                      |
-| **Regressão completa noturna** | Segunda a sexta                | Executa toda a suíte na instância local. Não há matriz de navegadores porque o projeto testa somente API HTTP.                                                           |
-| **Investigação de flakiness**  | Domingo e execução manual      | Repete os cenários `@critical` 10 vezes, em sequência e sem retry, na instância local isolada.                                                                           |
-| **Concorrência**               | Domingo e execução manual      | Repete a disputa pela última unidade 10 vezes em instância isolada; o resultado é informativo e fica visível no resumo.                                                  |
-| **Consolidar resultados**      | Após os jobs                   | Mescla os relatórios Playwright, publica o HTML por 14 dias, escreve um resumo e atualiza um comentário no PR quando o token tem permissão (PRs do próprio repositório). |
+| Job                            | Gatilho                        | O que faz                                                                                                                                    |
+| ------------------------------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Disponibilidade da API**     | Todos                          | Verifica `/usuarios`, `/produtos` e `/carrinhos` no serviço público; é informativa e não bloqueia a suíte isolada.                           |
+| **Lint e tipos**               | Todos                          | Executa `npm run verificar` e bloqueia a validação quando tipos, lint ou formatação falham.                                                  |
+| **Smoke**                      | Pull Request e execução manual | Executa `@smoke` com 1 worker na instância local efêmera.                                                                                    |
+| **Regressão**                  | Pull Request e push em `main`  | Executa `@critical` + `@regression` em 2 shards independentes; no PR exclui o smoke já executado. Concorrência opt-in é ignorada por padrão. |
+| **Regressão completa noturna** | Segunda a sexta                | Executa toda a suíte na instância local. Não há matriz de navegadores porque o projeto testa somente API HTTP.                               |
+| **Investigação de flakiness**  | Domingo e execução manual      | Repete os cenários `@critical` 10 vezes, em sequência e sem retry, na instância local isolada.                                               |
+| **Concorrência**               | Domingo e execução manual      | Repete a disputa pela última unidade 10 vezes em instância isolada; o resultado é informativo e fica visível no resumo.                      |
+| **Auditoria de dependências**  | Domingo e execução manual      | Executa `npm audit --audit-level=high` sobre o lockfile, incluindo dependências de desenvolvimento; não bloqueia o merge.                    |
+| **Consolidar resultados**      | Após os jobs                   | Mescla os relatórios Playwright, alerta sobre relatórios ausentes, publica o HTML por 14 dias e escreve um resumo.                           |
+| **Comentar resultados**        | Após a consolidação, em PR     | Atualiza o comentário em PRs do próprio repositório; usa um job separado com permissão de escrita, sem checkout nem instalação.              |
 
 **Quando roda:**
 
-| Gatilho                                                             | Execuções                                                                                    |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Pull Request                                                        | Lint/tipos, smoke e regressão em shards (smoke termina antes dos shards para reduzir carga). |
-| Push em `main`                                                      | Lint/tipos e regressão em shards.                                                            |
-| Segunda a sexta, às 9h (Brasília)                                   | Regressão completa noturna.                                                                  |
-| Domingo, às 10h (Brasília)                                          | `@critical` repetidos 10 vezes e monitoramento isolado da concorrência.                      |
-| Manual, pela aba **Actions** → **Testes de API** → **Run workflow** | Escolha `regression`, `smoke`, `desafio-tecnico`, `flaky-hunt` ou `concorrencia`.            |
+| Gatilho                                                             | Execuções                                                                                      |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Pull Request                                                        | Lint/tipos, smoke e regressão em shards (smoke termina antes dos shards para reduzir carga).   |
+| Push em `main`                                                      | Lint/tipos e regressão em shards.                                                              |
+| Segunda a sexta, às 9h (Brasília)                                   | Regressão completa noturna.                                                                    |
+| Domingo, às 10h (Brasília)                                          | `@critical` repetidos, monitoramento isolado da concorrência e auditoria de dependências.      |
+| Manual, pela aba **Actions** → **Testes de API** → **Run workflow** | Escolha `regression`, `smoke`, `desafio-tecnico`, `flaky-hunt`, `concorrencia` ou `seguranca`. |
 
 **Por que 2 shards com 1 worker:** dividem a regressão sem aumentar a concorrência total de testes em relação aos 2 workers anteriores. Os shards só iniciam depois do smoke no PR e cada job usa sua própria instância local.
 
 **Onde ver o relatório:** na execução, em **Summary** → **Artifacts** → `relatorio-playwright`. Baixe, descompacte e abra o `index.html`. Os traces são mantidos apenas nos relatórios dos testes que falharam; os artefatos HTML expiram em 14 dias.
+
+O comentário no PR exige permissão de escrita para pull requests no `GITHUB_TOKEN` e pode ser restringido pelas políticas do repositório ou da organização. Se a API negar essa permissão, o job de comentário registra um aviso; PRs de forks não recebem comentário. Uma falha da auditoria pode indicar vulnerabilidades de severidade alta ou superior ou um erro de consulta: confira o log para distinguir os casos.
+
+As Actions são fixadas por SHA e o Dependabot propõe atualizações semanais para Actions e npm; os PRs devem ser revisados e testados. Execuções de PR ou push obsoletas do mesmo grupo são canceladas, mas execuções agendadas e manuais não cancelam outras execuções. Traces e relatórios podem conter headers, tokens e corpos: use dados descartáveis e revise o acesso aos artefatos antes de compartilhar.
 
 **Bloqueio de merge:** configure nas regras da branch `main` os checks `Lint e tipos`, `Smoke tests` e os dois checks `Regressão (shard ...)`. A disponibilidade da API pública é somente informativa; não a marque como obrigatória. Também não marque `Consolidar resultados` como obrigatório: ele existe para publicar o diagnóstico mesmo quando algum job falha.
 

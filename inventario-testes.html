@@ -232,13 +232,14 @@
         <div class="eyebrow">Qualidade de software · fotografia do repositório</div>
         <h1>Inventário de testes<br />ServeRest API</h1>
         <p>
-          Estrutura, organização e casos automatizados do projeto Playwright + TypeScript. Análise
-          realizada em 24/11/2026 a partir do código local e da descoberta do Playwright.
+          Estrutura, organização e casos automatizados do projeto Playwright + TypeScript.
+          Inventário atualizado em 28/11/2026 a partir do código local e da descoberta do
+          Playwright.
         </p>
         <nav aria-label="Navegação do relatório">
           <a href="#visao">Visão geral</a><a href="#estrutura">Estrutura</a
           ><a href="#cobertura">Cobertura</a><a href="#inventario">Casos de teste</a
-          ><a href="#analise">Análise</a>
+          ><a href="#suporte">Testes de suporte</a><a href="#analise">Análise</a>
         </nav>
       </div>
     </header>
@@ -251,17 +252,24 @@
           execução.
         </p>
         <div class="metrics">
-          <div class="metric"><strong>56</strong><span>casos descobertos (1 opt-in)</span></div>
+          <div class="metric">
+            <strong>56</strong><span>casos descobertos de API (1 opt-in)</span>
+          </div>
           <div class="metric"><strong>10</strong><span>arquivos de teste de API</span></div>
           <div class="metric"><strong>5</strong><span>casos @smoke</span></div>
           <div class="metric"><strong>4</strong><span>casos @critical</span></div>
           <div class="metric"><strong>16</strong><span>operações no cliente HTTP</span></div>
+          <div class="metric"><strong>3</strong><span>testes de infraestrutura</span></div>
+          <div class="metric">
+            <strong>1</strong><span>teste do verificador do inventário</span>
+          </div>
         </div>
         <p class="notice">
           <strong>Como interpretar:</strong> <code>npx playwright test --list</code> descobre os
-          casos, mas não os executa. Contagem de operações utilizadas não é cobertura de código nem
-          prova de cobertura total dos requisitos ou da API. As tags são sobrepostas: não some os
-          seus totais.
+          casos de API, mas não os executa. Os quatro testes de suporte são contabilizados
+          separadamente. Contagem de operações utilizadas não é cobertura de código nem prova de
+          cobertura total dos requisitos ou da API. As tags são sobrepostas: não some os seus
+          totais.
         </p>
       </section>
 
@@ -1223,6 +1231,67 @@
         </div>
       </section>
 
+      <section id="suporte">
+        <h2>Testes de infraestrutura e suporte</h2>
+        <p>
+          Estes quatro testes não integram a lista funcional de 56 casos de API nem usam as tags
+          funcionais. Eles são executados por <code>npm run verificar</code>.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Cenário</th>
+                <th>Resultado esperado</th>
+                <th>Arquivo e execução</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>INF-01</td>
+                <td>Limpeza com erro transitório.</td>
+                <td>Repete a operação e mantém a ordem carrinho, produto e usuário.</td>
+                <td>
+                  <a href="tests-infra/fixtures.spec.ts">fixtures.spec.ts</a>;
+                  <code>npm run test:infra</code>
+                </td>
+              </tr>
+              <tr>
+                <td>INF-02</td>
+                <td>Limpeza com falhas persistentes e resposta 4xx.</td>
+                <td>Registra as falhas, não repete o 4xx e anexa o diagnóstico.</td>
+                <td>
+                  <a href="tests-infra/fixtures.spec.ts">fixtures.spec.ts</a>;
+                  <code>npm run test:infra</code>
+                </td>
+              </tr>
+              <tr>
+                <td>INF-03</td>
+                <td>Leitura de resposta HTTP de erro.</td>
+                <td>O corpo bruto continua acessível e a leitura tipada de sucesso é rejeitada.</td>
+                <td>
+                  <a href="tests-infra/fixtures.spec.ts">fixtures.spec.ts</a>;
+                  <code>npm run test:infra</code>
+                </td>
+              </tr>
+              <tr>
+                <td>SUP-01</td>
+                <td>Conferência do inventário contra os testes descobertos.</td>
+                <td>
+                  Aceita correspondência e rejeita divergências de título, arquivo, tag ou
+                  identificador.
+                </td>
+                <td>
+                  <a href="scripts/verificar-inventario.test.mjs">verificar-inventario.test.mjs</a>;
+                  <code>npm run inventario:check</code>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section id="analise">
         <h2>Análise e oportunidades</h2>
         <div class="grid">
@@ -1270,7 +1339,7 @@
               </li>
               <li>
                 O teste simultâneo é opt-in e pode não provocar a corrida em toda execução; não roda
-                na CI padrão.
+                nos checks de PR, mas é monitorado em execução semanal ou manual.
               </li>
               <li>
                 Como a limpeza não altera o resultado do teste, seus avisos devem ser acompanhados

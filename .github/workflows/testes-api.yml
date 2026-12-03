@@ -13,11 +13,11 @@ on:
         description: 'Grupo de testes'
         type: choice
         required: true
-        options: [regression, smoke, desafio-tecnico, flaky-hunt, concorrencia]
+        options: [regression, smoke, desafio-tecnico, flaky-hunt, concorrencia, seguranca]
         default: regression
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ (github.event_name == 'pull_request' && github.event.pull_request.number) || (github.event_name == 'push' && github.ref) || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -59,10 +59,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Baixar o código
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Instalar o Node.js (versão do .nvmrc)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -82,10 +84,12 @@ jobs:
       BASE_URL: http://127.0.0.1:3000
     steps:
       - name: Baixar o código
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Instalar o Node.js (versão do .nvmrc)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -101,11 +105,11 @@ jobs:
 
       - name: Publicar relatório para consolidação
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: blob-report-smoke
           path: blob-report/
-          if-no-files-found: ignore
+          if-no-files-found: warn
           retention-days: 7
 
   e2e:
@@ -131,10 +135,12 @@ jobs:
         shard: [1, 2]
     steps:
       - name: Baixar o código
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Instalar o Node.js (versão do .nvmrc)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -147,21 +153,28 @@ jobs:
 
       - name: Executar os testes do shard
         shell: bash
+        env:
+          SUITE: ${{ inputs.suite }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          if [ "${{ inputs.suite }}" = "desafio-tecnico" ]; then
+          if [ "$SUITE" = "desafio-tecnico" ]; then
             grep_tag="@desafio-tecnico"
           else
             grep_tag="@critical|@regression"
           fi
-          npx playwright test --grep "$grep_tag" --shard=${{ matrix.shard }}/2 --workers=1
+          opcoes=()
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            opcoes=(--grep-invert "@smoke")
+          fi
+          npx playwright test --grep "$grep_tag" "${opcoes[@]}" --shard=${{ matrix.shard }}/2 --workers=1
 
       - name: Publicar relatório para consolidação
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: blob-report-e2e-${{ matrix.shard }}
           path: blob-report/
-          if-no-files-found: ignore
+          if-no-files-found: warn
           retention-days: 7
 
   nightly-full:
@@ -173,10 +186,12 @@ jobs:
       BASE_URL: http://127.0.0.1:3000
     steps:
       - name: Baixar o código
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Instalar o Node.js (versão do .nvmrc)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -192,11 +207,11 @@ jobs:
 
       - name: Publicar relatório para consolidação
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: blob-report-nightly-full
           path: blob-report/
-          if-no-files-found: ignore
+          if-no-files-found: warn
           retention-days: 7
 
   flaky-hunt:
@@ -212,10 +227,12 @@ jobs:
       BASE_URL: http://127.0.0.1:3000
     steps:
       - name: Baixar o código
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Instalar o Node.js (versão do .nvmrc)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -231,11 +248,11 @@ jobs:
 
       - name: Publicar relatório para consolidação
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: blob-report-flaky-hunt
           path: blob-report/
-          if-no-files-found: ignore
+          if-no-files-found: warn
           retention-days: 14
 
   concorrencia:
@@ -254,10 +271,12 @@ jobs:
       TESTAR_CONCORRENCIA: '1'
     steps:
       - name: Baixar o código
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Instalar o Node.js (versão do .nvmrc)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -275,57 +294,114 @@ jobs:
 
       - name: Publicar relatório para consolidação
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: blob-report-concorrencia
           path: blob-report/
-          if-no-files-found: ignore
+          if-no-files-found: warn
           retention-days: 14
+
+  seguranca:
+    name: Auditoria de dependências (informativo)
+    if: >-
+      ${{
+        (github.event_name == 'schedule' && github.event.schedule == '0 13 * * 0') ||
+        (github.event_name == 'workflow_dispatch' && inputs.suite == 'seguranca')
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      resultado: ${{ steps.audit.outcome }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Instalar o Node.js (versão do .nvmrc)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Auditar dependências a partir do lockfile
+        id: audit
+        continue-on-error: true
+        run: npm audit --audit-level=high
 
   report:
     name: Consolidar resultados
     if: ${{ !cancelled() }}
-    needs: [api-health, lint, smoke, e2e, nightly-full, flaky-hunt, concorrencia]
+    needs: [api-health, lint, smoke, e2e, nightly-full, flaky-hunt, concorrencia, seguranca]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       actions: read
       contents: read
-      issues: write
     steps:
+      - name: Baixar o código
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
       - name: Baixar relatórios dos testes
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: blob-report-*
           path: all-blob-reports
-          merge-multiple: true
 
-      - name: Baixar o código
-        if: ${{ hashFiles('all-blob-reports/*.zip') != '' }}
-        uses: actions/checkout@v4
+      - name: Verificar e preparar relatórios
+        env:
+          SMOKE_RESULT: ${{ needs.smoke.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+          NIGHTLY_RESULT: ${{ needs.nightly-full.result }}
+          FLAKY_RESULT: ${{ needs.flaky-hunt.result }}
+          CONCURRENCY_RESULT: ${{ needs.concorrencia.result }}
+        shell: bash
+        run: |
+          mkdir -p all-blob-reports-merged
+          verificar() {
+            local nome="$1" resultado="$2" arquivo
+            [ "$resultado" = "skipped" ] && return
+            shopt -s nullglob
+            local arquivos=( "all-blob-reports/$nome/"*.zip )
+            if [ "${#arquivos[@]}" -eq 0 ]; then
+              echo "::warning title=Relatório ausente::$nome não foi encontrado; o job pode ter falhado antes dos testes."
+              echo "> Aviso: relatório $nome ausente; resultado do job: $resultado." >> "$GITHUB_STEP_SUMMARY"
+            fi
+            for arquivo in "${arquivos[@]}"; do
+              cp "$arquivo" "all-blob-reports-merged/$nome-$(basename "$arquivo")"
+            done
+          }
+          verificar blob-report-smoke "$SMOKE_RESULT"
+          verificar blob-report-e2e-1 "$E2E_RESULT"
+          verificar blob-report-e2e-2 "$E2E_RESULT"
+          verificar blob-report-nightly-full "$NIGHTLY_RESULT"
+          verificar blob-report-flaky-hunt "$FLAKY_RESULT"
+          verificar blob-report-concorrencia "$CONCURRENCY_RESULT"
 
       - name: Instalar o Node.js (versão do .nvmrc)
-        if: ${{ hashFiles('all-blob-reports/*.zip') != '' }}
-        uses: actions/setup-node@v4
+        if: ${{ hashFiles('all-blob-reports-merged/*.zip') != '' }}
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Instalar as dependências
-        if: ${{ hashFiles('all-blob-reports/*.zip') != '' }}
+        if: ${{ hashFiles('all-blob-reports-merged/*.zip') != '' }}
         run: npm ci
 
       - name: Gerar relatório HTML consolidado
-        if: ${{ hashFiles('all-blob-reports/*.zip') != '' }}
-        run: npx playwright merge-reports --reporter=html all-blob-reports
+        if: ${{ hashFiles('all-blob-reports-merged/*.zip') != '' }}
+        run: npx playwright merge-reports --reporter=html all-blob-reports-merged
 
       - name: Publicar relatório HTML
         if: ${{ hashFiles('playwright-report/index.html') != '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: relatorio-playwright
           path: playwright-report/
-          if-no-files-found: ignore
+          if-no-files-found: warn
           retention-days: 14
 
       - name: Resumir execução
@@ -337,7 +413,8 @@ jobs:
           E2E_RESULT: ${{ needs.e2e.result }}
           NIGHTLY_RESULT: ${{ needs.nightly-full.result }}
           FLAKY_RESULT: ${{ needs.flaky-hunt.result }}
-          CONCURRENCY_RESULT: ${{ needs.concorrencia.outputs.resultado || needs.concorrencia.result }}
+          CONCURRENCY_RESULT: ${{ (needs.concorrencia.result == 'failure' && 'failure') || needs.concorrencia.outputs.resultado || needs.concorrencia.result }}
+          SECURITY_RESULT: ${{ (needs.seguranca.result == 'failure' && 'failure') || needs.seguranca.outputs.resultado || needs.seguranca.result }}
         run: |
           {
             echo "## Resultados da automação ServeRest"
@@ -351,18 +428,28 @@ jobs:
             echo "| Regressão noturna | $NIGHTLY_RESULT |"
             echo "| Flaky hunt | $FLAKY_RESULT |"
             echo "| Concorrência (informativo) | $CONCURRENCY_RESULT |"
+            echo "| Auditoria de dependências (informativo) | $SECURITY_RESULT |"
             echo
             echo "Execução: [${GITHUB_RUN_ID}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  comentario:
+    name: Comentar resultados no PR (informativo)
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    needs: [api-health, lint, smoke, e2e, report]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
       - name: Comentar resultado no Pull Request
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           API_HEALTH_RESULT: ${{ needs.api-health.outputs.result }}
           LINT_RESULT: ${{ needs.lint.result }}
           SMOKE_RESULT: ${{ needs.smoke.result }}
           E2E_RESULT: ${{ needs.e2e.result }}
+          REPORT_RESULT: ${{ needs.report.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
           script: |
@@ -377,29 +464,38 @@ jobs:
               `| Lint e tipos | ${process.env.LINT_RESULT} |`,
               `| Smoke | ${process.env.SMOKE_RESULT} |`,
               `| Regressão em shards | ${process.env.E2E_RESULT} |`,
+              `| Consolidação do relatório | ${process.env.REPORT_RESULT} |`,
               '',
               `[Ver execução e relatório HTML](${process.env.RUN_URL})`,
             ].join('\n');
 
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
-            const { data: comments } = await github.rest.issues.listComments({
-              owner,
-              repo,
-              issue_number,
-              per_page: 100,
-            });
-            const previous = comments.find(
-              (comment) => comment.user?.type === 'Bot' && comment.body?.includes(marker),
-            );
-
-            if (previous) {
-              await github.rest.issues.updateComment({
+            try {
+              const { data: comments } = await github.rest.issues.listComments({
                 owner,
                 repo,
-                comment_id: previous.id,
-                body,
+                issue_number,
+                per_page: 100,
               });
-            } else {
-              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+              const previous = comments.find(
+                (comment) => comment.user?.type === 'Bot' && comment.body?.includes(marker),
+              );
+              if (previous) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: previous.id,
+                  body,
+                });
+              } else {
+                await github.rest.issues.createComment({ owner, repo, issue_number, body });
+              }
+            } catch (error) {
+              if (error.status !== 403 || error.message !== 'Resource not accessible by integration') {
+                throw error;
+              }
+              const message = 'Não foi possível comentar no PR: o token do workflow não tem permissão de escrita. Verifique as permissões do GitHub Actions no repositório ou na organização.';
+              core.warning(message);
+              await core.summary.addRaw(`\n> Aviso: ${message}\n`).write();
             }

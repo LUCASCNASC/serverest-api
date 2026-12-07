@@ -105,7 +105,7 @@ jobs:
 
       - name: Publicar relatório para consolidação
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: blob-report-smoke
           path: blob-report/
@@ -170,7 +170,7 @@ jobs:
 
       - name: Publicar relatório para consolidação
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: blob-report-e2e-${{ matrix.shard }}
           path: blob-report/
@@ -207,7 +207,7 @@ jobs:
 
       - name: Publicar relatório para consolidação
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: blob-report-nightly-full
           path: blob-report/
@@ -248,7 +248,7 @@ jobs:
 
       - name: Publicar relatório para consolidação
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: blob-report-flaky-hunt
           path: blob-report/
@@ -294,7 +294,7 @@ jobs:
 
       - name: Publicar relatório para consolidação
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: blob-report-concorrencia
           path: blob-report/
@@ -397,7 +397,7 @@ jobs:
 
       - name: Publicar relatório HTML
         if: ${{ hashFiles('playwright-report/index.html') != '' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: relatorio-playwright
           path: playwright-report/

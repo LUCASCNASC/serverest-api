@@ -1,7 +1,25 @@
 import { defineConfig } from '@playwright/test';
 
+const baseURL = process.env.BASE_URL ?? 'http://127.0.0.1:3000';
+const iniciarServeRestLocal = !process.env.BASE_URL && !process.env.CI;
+
+if (process.env.CI && !process.env.BASE_URL) {
+  throw new Error('Defina BASE_URL na CI para usar a ServeRest isolada do job.');
+}
+
 export default defineConfig({
   testDir: './tests',
+
+  ...(iniciarServeRestLocal
+    ? {
+        webServer: {
+          command: 'npm exec -- serverest --nodoc',
+          url: `${baseURL}/usuarios`,
+          reuseExistingServer: false,
+          timeout: 30_000,
+        },
+      }
+    : {}),
 
   // Cada teste cria a sua própria massa (usuário, produtos e carrinho),
   // então eles podem rodar em paralelo sem um interferir no outro.
@@ -24,7 +42,7 @@ export default defineConfig({
     : [['list'], ['html', { open: 'never' }]],
 
   use: {
-    baseURL: process.env.BASE_URL ?? 'https://serverest.dev',
+    baseURL,
     extraHTTPHeaders: { Accept: 'application/json' },
     // Quando um teste falha, guarda cada requisição e resposta (URL, headers e
     // corpo) no relatório. Para investigar, abra o relatório e clique no trace.

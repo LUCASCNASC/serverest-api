@@ -78,7 +78,7 @@ Cada teste tem uma ou mais categorias:
 | Tag                | O que é                                                                      | Testes                                                      |
 | ------------------ | ---------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | `@regression`      | A suíte completa. **Todo teste tem esta tag.**                               | Todos (56; um opt-in)                                       |
-| `@critical`        | Caminhos de maior risco, repetidos na investigação semanal de flakiness      | Fluxo de compra e ciclo de vida do carrinho (4)             |
+| `@critical`        | Caminhos de maior risco, incluídos nos checks de regressão                   | Fluxo de compra e ciclo de vida do carrinho (4)             |
 | `@smoke`           | Responde rápido à pergunta "o essencial do negócio está funcionando?"        | Smoke tests centralizados por recurso em `tests/smoke/` (5) |
 | `@desafio-tecnico` | O fluxo obrigatório pedido no desafio: usuário → login → produtos → carrinho | Fluxo de compra: concluir e cancelar (2)                    |
 
@@ -126,7 +126,8 @@ Assim dá para ver exatamente o que a API respondeu, sem precisar rodar o teste 
 
 ### Rodando contra outro ambiente
 
-Por padrão os testes apontam para `https://serverest.dev`. Para usar outro endereço, inicie, por exemplo, a versão da ServeRest fixada no lockfile com `npm exec -- serverest --nodoc` e defina a variável `BASE_URL`:
+Por padrão `npm test` inicia a ServeRest `3.2.2` local e isolada em `http://127.0.0.1:3000`.
+Para usar outra instância (incluindo `https://serverest.dev`), defina `BASE_URL` explicitamente:
 
 ```bash
 # Linux / macOS / Git Bash
@@ -138,7 +139,9 @@ BASE_URL=http://localhost:3000 npm test
 $env:BASE_URL="http://localhost:3000"; npm test
 ```
 
-A ServeRest local é útil quando o ambiente público estiver fora do ar, lento ou recusando requisições.
+O servidor local é iniciado automaticamente quando `BASE_URL` não foi definido. Se a porta 3000 já
+estiver ocupada, o Playwright falha sem reutilizar outro serviço; libere a porta ou configure
+explicitamente `BASE_URL` para a instância que deseja testar.
 
 O teste de concorrência da última unidade fica desativado por padrão: uma sondagem local com a
 ServeRest 3.2.2 aceitou duas compras simultâneas para uma única unidade. Execute-o somente em
@@ -187,7 +190,7 @@ Agendada: regressão completa ou flaky hunt + concorrência + auditoria
 | **Smoke**                      | Pull Request e execução manual | Executa `@smoke` com 1 worker na instância local efêmera.                                                                                    |
 | **Regressão**                  | Pull Request e push em `main`  | Executa `@critical` + `@regression` em 2 shards independentes; no PR exclui o smoke já executado. Concorrência opt-in é ignorada por padrão. |
 | **Regressão completa noturna** | Segunda a sexta                | Executa toda a suíte na instância local. Não há matriz de navegadores porque o projeto testa somente API HTTP.                               |
-| **Investigação de flakiness**  | Domingo e execução manual      | Repete os cenários `@critical` 10 vezes, em sequência e sem retry, na instância local isolada.                                               |
+| **Investigação de flakiness**  | Domingo e execução manual      | Repete toda a regressão 10 vezes, em sequência e sem retry, na instância local isolada.                                                      |
 | **Concorrência**               | Domingo e execução manual      | Repete a disputa pela última unidade 10 vezes em instância isolada; o resultado é informativo e fica visível no resumo.                      |
 | **Auditoria de dependências**  | Domingo e execução manual      | Executa `npm audit --audit-level=high` sobre o lockfile, incluindo dependências de desenvolvimento; não bloqueia o merge.                    |
 | **Consolidar resultados**      | Após os jobs                   | Mescla os relatórios Playwright, alerta sobre relatórios ausentes, publica o HTML por 14 dias e escreve um resumo.                           |
@@ -195,13 +198,13 @@ Agendada: regressão completa ou flaky hunt + concorrência + auditoria
 
 **Quando roda:**
 
-| Gatilho                                                             | Execuções                                                                                      |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Pull Request                                                        | Lint/tipos, smoke e regressão em shards (smoke termina antes dos shards para reduzir carga).   |
-| Push em `main`                                                      | Lint/tipos e regressão em shards.                                                              |
-| Segunda a sexta, às 9h (Brasília)                                   | Regressão completa noturna.                                                                    |
-| Domingo, às 10h (Brasília)                                          | `@critical` repetidos, monitoramento isolado da concorrência e auditoria de dependências.      |
-| Manual, pela aba **Actions** → **Testes de API** → **Run workflow** | Escolha `regression`, `smoke`, `desafio-tecnico`, `flaky-hunt`, `concorrencia` ou `seguranca`. |
+| Gatilho                                                             | Execuções                                                                                       |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Pull Request                                                        | Lint/tipos, smoke e regressão em shards (smoke termina antes dos shards para reduzir carga).    |
+| Push em `main`                                                      | Lint/tipos e regressão em shards.                                                               |
+| Segunda a sexta, às 9h (Brasília)                                   | Regressão completa noturna.                                                                     |
+| Domingo, às 10h (Brasília)                                          | Regressão repetida 10 vezes, monitoramento isolado da concorrência e auditoria de dependências. |
+| Manual, pela aba **Actions** → **Testes de API** → **Run workflow** | Escolha `regression`, `smoke`, `desafio-tecnico`, `flaky-hunt`, `concorrencia` ou `seguranca`.  |
 
 **Por que 2 shards com 1 worker:** dividem a regressão sem aumentar a concorrência total de testes em relação aos 2 workers anteriores. Os shards só iniciam depois do smoke no PR e cada job usa sua própria instância local.
 
@@ -266,7 +269,7 @@ Decisões que vale explicar:
 ## Cenários automatizados
 
 São 56 testes descobertos, incluindo um cenário de concorrência opt-in que é ignorado por padrão.
-Todos têm a tag `@regression`. A tag `@critical` seleciona um subconjunto para repetição semanal;
+Todos têm a tag `@regression`. A tag `@critical` seleciona um subconjunto para checks mais rápidos;
 as outras tags aparecem na coluna ao lado. Veja também o [inventário de testes](inventario-testes.html).
 
 **Smoke tests por recurso** (`tests/smoke/`)
@@ -351,11 +354,13 @@ as outras tags aparecem na coluna ao lado. Veja também o [inventário de testes
 
 ### Contexto que influenciou as decisões
 
-A base da ServeRest **é apagada toda noite**. Daí vêm três consequências:
+Por padrão, cada execução usa uma instância local e efêmera da ServeRest 3.2.2; em CI, cada job
+também inicia sua própria instância isolada. Ao apontar `BASE_URL` para outro ambiente, preserve a
+mesma estratégia de dados únicos e limpeza:
 
 1. Nenhum teste pode depender de dados existentes (IDs fixos, usuário "de teste" cadastrado antes). Tudo é criado na hora, a cada execução.
-2. Os dados são únicos (e-mail e nome de produto com sufixo aleatório), porque durante o dia outras pessoas usam o mesmo ambiente, e a API não aceita e-mail nem nome de produto repetidos.
-3. Ao final de cada teste, o que foi criado é apagado (carrinho → produtos → usuário, nessa ordem, porque a API bloqueia a exclusão de produto em carrinho e de usuário com carrinho). A limpeza é repetida até três vezes em erros transitórios; falhas persistentes são anotadas e anexadas ao relatório e avisadas no log, sem substituir o resultado do teste. Os testes de infraestrutura exercitam esses caminhos.
+2. Os dados usam sufixos UUID para evitar colisões de e-mail e nome de produto entre testes e execuções simultâneas.
+3. Ao final de cada teste, o que foi criado é apagado (carrinho → produtos → usuário, nessa ordem, porque a API bloqueia a exclusão de produto em carrinho e de usuário com carrinho). Recursos que um teste excluiu explicitamente são removidos do registro da limpeza. Falhas persistentes são anotadas e anexadas ao relatório; os testes de infraestrutura exercitam esses caminhos.
 
 ### Cenários mais críticos e por quê
 

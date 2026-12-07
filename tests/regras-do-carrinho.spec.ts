@@ -71,6 +71,7 @@ test.describe('Regras do carrinho', { tag: '@regression' }, () => {
     expect(carrinhos.status()).toBe(200);
     expect(await carrinhos.json()).toEqual({ quantidade: 0, carrinhos: [] });
     await conferirEstoque(api, produto, produto.quantidade);
+    massa.confirmarUsuarioExcluido(_id);
   });
 
   test('não deve criar carrinho com lista vazia de produtos', async ({

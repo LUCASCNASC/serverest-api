@@ -51,6 +51,18 @@ test('repete erros transitórios e mantém a ordem da limpeza', async () => {
   ]);
 });
 
+test('não limpa novamente recursos explicitamente excluídos', async () => {
+  const massa = new MassaDeTeste();
+  massa.guardarToken('usuario', 'Bearer token');
+  massa.guardarUsuario('usuario');
+  massa.guardarProduto('produto', 'Bearer token');
+  massa.confirmarUsuarioExcluido('usuario');
+  massa.confirmarProdutoExcluido('produto');
+
+  expect(await massa.limpar(new ServeRest(context))).toEqual([]);
+  expect(chamadas).toEqual([]);
+});
+
 test('registra falhas persistentes, não repete 4xx e anexa o diagnóstico', async () => {
   const testInfo = test.info();
   responder = (caminho) => (caminho.startsWith('/produtos/') ? 503 : 400);

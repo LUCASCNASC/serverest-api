@@ -47,5 +47,6 @@ test.describe('Smoke: usuários', { tag: ['@smoke', '@regression'] }, () => {
     expect(await consultaExcluida.json()).toEqual({
       message: MENSAGENS.usuarioNaoEncontrado,
     });
+    massa.confirmarUsuarioExcluido(usuarioCriado._id);
   });
 });

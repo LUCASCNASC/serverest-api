@@ -115,11 +115,12 @@ test.describe('Concorrência de estoque', { tag: '@regression' }, () => {
 
   test('não deve vender a última unidade para dois clientes simultaneamente', async ({
     api,
+    request,
     adminComProdutos,
     clienteLogado,
     outroClienteLogado,
   }, testInfo) => {
-    const baseURL = new URL(testInfo.project.use.baseURL ?? 'https://serverest.dev');
+    const baseURL = new URL(testInfo.project.use.baseURL ?? 'http://127.0.0.1:3000');
     expect(['localhost', '127.0.0.1', '[::1]'], 'use uma ServeRest local isolada').toContain(
       baseURL.hostname,
     );
@@ -135,17 +136,18 @@ test.describe('Concorrência de estoque', { tag: '@regression' }, () => {
 
     const itens = [{ idProduto: _id, quantidade: 1 }];
     const criarCarrinho = (token: string) =>
-      fetch(new URL('/carrinhos', baseURL), {
-        method: 'POST',
+      request.post(new URL('/carrinhos', baseURL).toString(), {
         headers: { 'Content-Type': 'application/json', Authorization: token },
-        body: JSON.stringify({ produtos: itens }),
+        data: { produtos: itens },
+        timeout: 10_000,
       });
+
     const respostas = await Promise.all(
       [clienteLogado.token, outroClienteLogado.token].map(criarCarrinho),
     );
 
-    expect(respostas.map((resposta) => resposta.status).sort()).toEqual([201, 400]);
-    const rejeitada = respostas.find((resposta) => resposta.status === 400);
+    expect(respostas.map((resposta) => resposta.status()).sort()).toEqual([201, 400]);
+    const rejeitada = respostas.find((resposta) => resposta.status() === 400);
     if (!rejeitada) throw new Error('Nenhuma compra foi rejeitada por falta de estoque');
     expect(await rejeitada.json()).toMatchObject({ message: MENSAGENS.estoqueInsuficiente });
     const listas = await Promise.all([
@@ -156,6 +158,7 @@ test.describe('Concorrência de estoque', { tag: '@regression' }, () => {
     const carrinhos = await Promise.all(listas.map((lista) => lista.jsonSucesso()));
     expect(carrinhos.map((lista) => lista.quantidade).sort()).toEqual([0, 1]);
     await conferirEstoque(api, produto, 0);
+    await Promise.all(respostas.map((resposta) => resposta.dispose()));
   });
 });
 

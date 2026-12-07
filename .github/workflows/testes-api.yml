@@ -243,8 +243,8 @@ jobs:
       - name: Iniciar ServeRest isolada para a investigação
         run: bash scripts/start-test-api.sh
 
-      - name: Repetir os cenários críticos 10 vezes
-        run: npx playwright test --grep @critical --repeat-each=10 --workers=1 --retries=0
+      - name: Repetir toda a regressão 10 vezes
+        run: npx playwright test --grep @regression --repeat-each=10 --workers=1 --retries=0
 
       - name: Publicar relatório para consolidação
         if: ${{ !cancelled() }}

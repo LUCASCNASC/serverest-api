@@ -19,12 +19,21 @@ export class MassaDeTeste {
     this.idsUsuarios.push(idUsuario);
   }
 
+  confirmarUsuarioExcluido(idUsuario: string) {
+    this.idsUsuarios = this.idsUsuarios.filter((id) => id !== idUsuario);
+    this.tokensPorUsuario.delete(idUsuario);
+  }
+
   guardarToken(idUsuario: string, token: string) {
     this.tokensPorUsuario.set(idUsuario, token);
   }
 
   guardarProduto(idProduto: string, tokenAdmin: string) {
     this.produtos.push({ idProduto, tokenAdmin });
+  }
+
+  confirmarProdutoExcluido(idProduto: string) {
+    this.produtos = this.produtos.filter((produto) => produto.idProduto !== idProduto);
   }
 
   async limpar(api: ServeRest): Promise<string[]> {

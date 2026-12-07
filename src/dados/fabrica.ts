@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { fakerPT_BR as faker } from '@faker-js/faker';
 import type { Produto, Usuario } from '../tipos';
 
@@ -7,7 +8,7 @@ import type { Produto, Usuario } from '../tipos';
 // (e-mail de usuário e nome de produto não podem se repetir).
 
 function sufixoUnico(): string {
-  return `${Date.now()}${faker.string.alphanumeric(6)}`;
+  return randomUUID().replaceAll('-', '');
 }
 
 function novoUsuario(administrador: Usuario['administrador']): Usuario {

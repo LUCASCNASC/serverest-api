@@ -259,14 +259,14 @@
           <div class="metric"><strong>5</strong><span>casos @smoke</span></div>
           <div class="metric"><strong>4</strong><span>casos @critical</span></div>
           <div class="metric"><strong>16</strong><span>operações no cliente HTTP</span></div>
-          <div class="metric"><strong>3</strong><span>testes de infraestrutura</span></div>
+          <div class="metric"><strong>4</strong><span>testes de infraestrutura</span></div>
           <div class="metric">
             <strong>1</strong><span>teste do verificador do inventário</span>
           </div>
         </div>
         <p class="notice">
           <strong>Como interpretar:</strong> <code>npx playwright test --list</code> descobre os
-          casos de API, mas não os executa. Os quatro testes de suporte são contabilizados
+          casos de API, mas não os executa. Os cinco testes de suporte são contabilizados
           separadamente. Contagem de operações utilizadas não é cobertura de código nem prova de
           cobertura total dos requisitos ou da API. As tags são sobrepostas: não some os seus
           totais.
@@ -1234,7 +1234,7 @@
       <section id="suporte">
         <h2>Testes de infraestrutura e suporte</h2>
         <p>
-          Estes quatro testes não integram a lista funcional de 56 casos de API nem usam as tags
+          Estes cinco testes não integram a lista funcional de 56 casos de API nem usam as tags
           funcionais. Eles são executados por <code>npm run verificar</code>.
         </p>
         <div class="table-wrap">
@@ -1270,6 +1270,15 @@
                 <td>INF-03</td>
                 <td>Leitura de resposta HTTP de erro.</td>
                 <td>O corpo bruto continua acessível e a leitura tipada de sucesso é rejeitada.</td>
+                <td>
+                  <a href="tests-infra/fixtures.spec.ts">fixtures.spec.ts</a>;
+                  <code>npm run test:infra</code>
+                </td>
+              </tr>
+              <tr>
+                <td>INF-04</td>
+                <td>Recurso removido explicitamente pelo teste.</td>
+                <td>A limpeza automática não tenta excluir novamente o usuário nem o produto.</td>
                 <td>
                   <a href="tests-infra/fixtures.spec.ts">fixtures.spec.ts</a>;
                   <code>npm run test:infra</code>

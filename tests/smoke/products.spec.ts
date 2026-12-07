@@ -54,5 +54,6 @@ test.describe('Smoke: produtos', { tag: ['@smoke', '@regression'] }, () => {
     expect(await consultaExcluida.json()).toEqual({
       message: MENSAGENS.produtoNaoEncontrado,
     });
+    massa.confirmarProdutoExcluido(produtoCriado._id);
   });
 });

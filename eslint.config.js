@@ -12,6 +12,7 @@ export default defineConfig(
       'test-results/',
       'blob-report/',
       'evidencias/',
+      '.github/modernize/.runtime/',
     ],
   },
 

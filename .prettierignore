@@ -9,3 +9,4 @@ evidencias/
 
 # Configuração local do Claude Code.
 .claude/
+.github/modernize/.runtime/

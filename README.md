@@ -77,7 +77,7 @@ Cada teste tem uma ou mais categorias:
 
 | Tag                | O que é                                                                      | Testes                                                      |
 | ------------------ | ---------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `@regression`      | A suíte completa. **Todo teste tem esta tag.**                               | Todos (56; um opt-in)                                       |
+| `@regression`      | A suíte completa. **Todo teste tem esta tag.**                               | Todos (93; um opt-in)                                       |
 | `@critical`        | Caminhos de maior risco, incluídos nos checks de regressão                   | Fluxo de compra e ciclo de vida do carrinho (4)             |
 | `@smoke`           | Responde rápido à pergunta "o essencial do negócio está funcionando?"        | Smoke tests centralizados por recurso em `tests/smoke/` (5) |
 | `@desafio-tecnico` | O fluxo obrigatório pedido no desafio: usuário → login → produtos → carrinho | Fluxo de compra: concluir e cancelar (2)                    |
@@ -157,7 +157,7 @@ Remove-Item Env:TESTAR_CONCORRENCIA
 BASE_URL=http://127.0.0.1:3000 TESTAR_CONCORRENCIA=1 npx playwright test tests/integridade-do-carrinho.spec.ts --grep "última unidade" --retries=0
 ```
 
-O teste usa requisições HTTP concorrentes via `fetch` e verifica que só uma compra seja aceita.
+O teste usa requisições HTTP concorrentes do Playwright e verifica que só uma compra seja aceita.
 Não há garantia de que uma única execução provoque a corrida; uma falha expõe um possível defeito
 do serviço testado. Esse cenário não roda nos checks de PR: é monitorado em job informativo
 semanal ou manual, com 10 repetições, e seu resultado real aparece no resumo e no relatório.
@@ -268,9 +268,13 @@ Decisões que vale explicar:
 
 ## Cenários automatizados
 
-São 56 testes descobertos, incluindo um cenário de concorrência opt-in que é ignorado por padrão.
+São 93 testes descobertos, incluindo um cenário de concorrência opt-in que é ignorado por padrão.
 Todos têm a tag `@regression`. A tag `@critical` seleciona um subconjunto para checks mais rápidos;
 as outras tags aparecem na coluna ao lado. Veja também o [inventário de testes](inventario-testes.html).
+
+**Cobertura adicional** (`cobertura-adicional.spec.ts`): autorização em produtos e conclusão de
+compra; isolamento entre clientes; alteração de senha e e-mail; campos ausentes e tipos inválidos;
+filtros e IDs inexistentes; criação por `PUT` e repetição de exclusões.
 
 **Smoke tests por recurso** (`tests/smoke/`)
 

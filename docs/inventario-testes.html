@@ -253,9 +253,9 @@
         </p>
         <div class="metrics">
           <div class="metric">
-            <strong>56</strong><span>casos descobertos de API (1 opt-in)</span>
+            <strong>93</strong><span>casos descobertos de API (1 opt-in)</span>
           </div>
-          <div class="metric"><strong>10</strong><span>arquivos de teste de API</span></div>
+          <div class="metric"><strong>11</strong><span>arquivos de teste de API</span></div>
           <div class="metric"><strong>5</strong><span>casos @smoke</span></div>
           <div class="metric"><strong>4</strong><span>casos @critical</span></div>
           <div class="metric"><strong>16</strong><span>operações no cliente HTTP</span></div>
@@ -376,6 +376,13 @@
                 <td>Produtos, permissões e compras entre perfis.</td>
               </tr>
               <tr>
+                <td>
+                  <a href="../tests/cobertura-adicional.spec.ts">cobertura-adicional.spec.ts</a>
+                </td>
+                <td>37</td>
+                <td>Autorização, validações, filtros e ciclo dos recursos.</td>
+              </tr>
+              <tr>
                 <td><a href="../tests/smoke/carrinhos.spec.ts">smoke/carrinhos.spec.ts</a></td>
                 <td>2</td>
                 <td>Jornadas rápidas de carrinho.</td>
@@ -456,7 +463,7 @@
           </table>
         </div>
         <p>
-          <strong>Tags:</strong> todos os 56 casos têm <code>@regression</code>; cinco têm
+          <strong>Tags:</strong> todos os 93 casos têm <code>@regression</code>; cinco têm
           <code>@smoke</code>; quatro têm <code>@critical</code>; dois também têm
           <code>@desafio-tecnico</code>.
         </p>
@@ -484,6 +491,7 @@
               <option>Regras</option>
               <option>Smoke</option>
               <option>Usuários</option>
+              <option>Adicionais</option>
             </select></label
           >
           <label for="tag"
@@ -496,7 +504,7 @@
             </select></label
           >
         </div>
-        <p id="contador" class="count" aria-live="polite">56 casos listados</p>
+        <p id="contador" class="count" aria-live="polite">93 casos listados</p>
         <div class="table-wrap">
           <table id="casos">
             <thead>
@@ -1261,6 +1269,482 @@
                   >
                 </td>
               </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não permite cadastrar produto com token ausente"
+              >
+                <td>CT-57<br />Adicionais</td>
+                <td>não permite cadastrar produto com token ausente</td>
+                <td>Operação rejeitada; recursos e estoque preservados.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não permite editar produto com token ausente"
+              >
+                <td>CT-58<br />Adicionais</td>
+                <td>não permite editar produto com token ausente</td>
+                <td>Operação rejeitada; recursos e estoque preservados.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não permite excluir produto com token ausente"
+              >
+                <td>CT-59<br />Adicionais</td>
+                <td>não permite excluir produto com token ausente</td>
+                <td>Operação rejeitada; recursos e estoque preservados.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="não conclui compra com token ausente">
+                <td>CT-60<br />Adicionais</td>
+                <td>não conclui compra com token ausente</td>
+                <td>Operação rejeitada; recursos e estoque preservados.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não permite cadastrar produto com token inválido"
+              >
+                <td>CT-61<br />Adicionais</td>
+                <td>não permite cadastrar produto com token inválido</td>
+                <td>Operação rejeitada; recursos e estoque preservados.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não permite editar produto com token inválido"
+              >
+                <td>CT-62<br />Adicionais</td>
+                <td>não permite editar produto com token inválido</td>
+                <td>Operação rejeitada; recursos e estoque preservados.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não permite excluir produto com token inválido"
+              >
+                <td>CT-63<br />Adicionais</td>
+                <td>não permite excluir produto com token inválido</td>
+                <td>Operação rejeitada; recursos e estoque preservados.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="não conclui compra com token inválido">
+                <td>CT-64<br />Adicionais</td>
+                <td>não conclui compra com token inválido</td>
+                <td>Operação rejeitada; recursos e estoque preservados.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="cancelar sem carrinho próprio não afeta outro cliente"
+              >
+                <td>CT-65<br />Adicionais</td>
+                <td>cancelar sem carrinho próprio não afeta outro cliente</td>
+                <td>Carrinho do outro cliente e estoque preservados.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="concluir sem carrinho próprio não afeta outro cliente"
+              >
+                <td>CT-66<br />Adicionais</td>
+                <td>concluir sem carrinho próprio não afeta outro cliente</td>
+                <td>Carrinho do outro cliente e estoque preservados.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não atualiza usuário com email já usado por outro"
+              >
+                <td>CT-67<br />Adicionais</td>
+                <td>não atualiza usuário com email já usado por outro</td>
+                <td>E-mail duplicado rejeitado; ambos usuários preservados.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="trocar senha invalida login antigo e permite login com a nova"
+              >
+                <td>CT-68<br />Adicionais</td>
+                <td>trocar senha invalida login antigo e permite login com a nova</td>
+                <td>Senha antiga rejeitada, nova aceita e persistida.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="não cadastra produto sem nome">
+                <td>CT-69<br />Adicionais</td>
+                <td>não cadastra produto sem nome</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="não atualiza produto sem nome">
+                <td>CT-70<br />Adicionais</td>
+                <td>não atualiza produto sem nome</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="não cadastra produto sem preco">
+                <td>CT-71<br />Adicionais</td>
+                <td>não cadastra produto sem preco</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="não atualiza produto sem preco">
+                <td>CT-72<br />Adicionais</td>
+                <td>não atualiza produto sem preco</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="não cadastra produto sem descricao">
+                <td>CT-73<br />Adicionais</td>
+                <td>não cadastra produto sem descricao</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="não atualiza produto sem descricao">
+                <td>CT-74<br />Adicionais</td>
+                <td>não atualiza produto sem descricao</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="não cadastra produto sem quantidade">
+                <td>CT-75<br />Adicionais</td>
+                <td>não cadastra produto sem quantidade</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="não atualiza produto sem quantidade">
+                <td>CT-76<br />Adicionais</td>
+                <td>não atualiza produto sem quantidade</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não permite cadastrar produto com preco não numérico"
+              >
+                <td>CT-77<br />Adicionais</td>
+                <td>não permite cadastrar produto com preco não numérico</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não permite editar produto com preco não numérico"
+              >
+                <td>CT-78<br />Adicionais</td>
+                <td>não permite editar produto com preco não numérico</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não permite cadastrar produto com quantidade não numérico"
+              >
+                <td>CT-79<br />Adicionais</td>
+                <td>não permite cadastrar produto com quantidade não numérico</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não permite editar produto com quantidade não numérico"
+              >
+                <td>CT-80<br />Adicionais</td>
+                <td>não permite editar produto com quantidade não numérico</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não cria carrinho com quantidade fracionária"
+              >
+                <td>CT-81<br />Adicionais</td>
+                <td>não cria carrinho com quantidade fracionária</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="não cria carrinho com quantidade não numérica"
+              >
+                <td>CT-82<br />Adicionais</td>
+                <td>não cria carrinho com quantidade não numérica</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="não cria carrinho com quantidade ausente">
+                <td>CT-83<br />Adicionais</td>
+                <td>não cria carrinho com quantidade ausente</td>
+                <td>Entrada rejeitada e estado preservado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="consulta usuarios inexistente por ID">
+                <td>CT-84<br />Adicionais</td>
+                <td>consulta usuarios inexistente por ID</td>
+                <td>Recurso inexistente retorna erro esperado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="consulta produtos inexistente por ID">
+                <td>CT-85<br />Adicionais</td>
+                <td>consulta produtos inexistente por ID</td>
+                <td>Recurso inexistente retorna erro esperado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr data-grupo="Adicionais" data-titulo="consulta carrinhos inexistente por ID">
+                <td>CT-86<br />Adicionais</td>
+                <td>consulta carrinhos inexistente por ID</td>
+                <td>Recurso inexistente retorna erro esperado.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="filtra usuários pelo email e retorna lista vazia para email inexistente"
+              >
+                <td>CT-87<br />Adicionais</td>
+                <td>filtra usuários pelo email e retorna lista vazia para email inexistente</td>
+                <td>Filtro retorna somente o registro esperado ou lista vazia.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="filtra produtos pelo nome e retorna lista vazia para nome inexistente"
+              >
+                <td>CT-88<br />Adicionais</td>
+                <td>filtra produtos pelo nome e retorna lista vazia para nome inexistente</td>
+                <td>Filtro retorna somente o registro esperado ou lista vazia.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="filtra carrinhos pelo ID e não retorna o carrinho de outro cliente"
+              >
+                <td>CT-89<br />Adicionais</td>
+                <td>filtra carrinhos pelo ID e não retorna o carrinho de outro cliente</td>
+                <td>Filtro retorna somente o registro esperado ou lista vazia.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="PUT de usuário inexistente cria novo registro"
+              >
+                <td>CT-90<br />Adicionais</td>
+                <td>PUT de usuário inexistente cria novo registro</td>
+                <td>Novo recurso criado e recuperado; limpeza registrada.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="PUT de produto inexistente cria novo registro"
+              >
+                <td>CT-91<br />Adicionais</td>
+                <td>PUT de produto inexistente cria novo registro</td>
+                <td>Novo recurso criado e recuperado; limpeza registrada.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="repetir exclusão de usuário informa que nenhum registro foi excluído"
+              >
+                <td>CT-92<br />Adicionais</td>
+                <td>repetir exclusão de usuário informa que nenhum registro foi excluído</td>
+                <td>Segunda exclusão informa ausência; recurso permanece ausente.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
+              <tr
+                data-grupo="Adicionais"
+                data-titulo="repetir exclusão de produto informa que nenhum registro foi excluído"
+              >
+                <td>CT-93<br />Adicionais</td>
+                <td>repetir exclusão de produto informa que nenhum registro foi excluído</td>
+                <td>Segunda exclusão informa ausência; recurso permanece ausente.</td>
+                <td>
+                  <span class="tag">@regression</span><br /><a
+                    href="../tests/cobertura-adicional.spec.ts"
+                    >cobertura-adicional.spec.ts</a
+                  >
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -1269,7 +1753,7 @@
       <section id="suporte">
         <h2>Testes de infraestrutura e suporte</h2>
         <p>
-          Estes cinco testes não integram a lista funcional de 56 casos de API nem usam as tags
+          Estes cinco testes não integram a lista funcional de 93 casos de API nem usam as tags
           funcionais. Eles são executados por <code>npm run verificar</code>.
         </p>
         <div class="table-wrap">

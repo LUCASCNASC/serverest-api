@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test, expect, request, type APIRequestContext } from '@playwright/test';
 import { ServeRest } from '../src/api/serverest';
-import { MassaDeTeste, reportarFalhasDeLimpeza } from '../src/fixtures';
+import { MassaDeTeste, reportarFalhasDeLimpeza } from '../src/massa';
 
 let server: Server;
 let context: APIRequestContext;

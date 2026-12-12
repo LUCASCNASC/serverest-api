@@ -1,9 +1,9 @@
-import { test, expect } from '../src/fixtures';
-import { novoProduto, novoUsuarioAdministrador } from '../src/dados/fabrica';
-import { MENSAGENS } from '../src/dados/mensagens';
-import { conferirEstoque } from '../src/verificacoes';
-import type { ServeRest } from '../src/api/serverest';
-import type { Carrinho, ItemDoCarrinho, ProdutoCadastrado } from '../src/tipos';
+import { test, expect } from '../../src/fixtures';
+import { novoProduto, novoUsuarioAdministrador } from '../../src/dados/fabrica';
+import { MENSAGENS } from '../../src/dados/mensagens';
+import { conferirEstoque } from '../../src/verificacoes';
+import type { ServeRest } from '../../src/api/serverest';
+import type { Carrinho, ItemDoCarrinho, ProdutoCadastrado } from '../../src/tipos';
 
 /**
  * Fluxo principal de negócio da ServeRest:

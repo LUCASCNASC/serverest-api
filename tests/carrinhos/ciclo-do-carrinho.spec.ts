@@ -1,6 +1,6 @@
-import { test, expect } from '../src/fixtures';
-import { MENSAGENS } from '../src/dados/mensagens';
-import { conferirEstoque } from '../src/verificacoes';
+import { test, expect } from '../../src/fixtures';
+import { MENSAGENS } from '../../src/dados/mensagens';
+import { conferirEstoque } from '../../src/verificacoes';
 
 test.describe('Repetição de encerramento do carrinho', { tag: '@regression' }, () => {
   for (const operacao of ['concluir', 'cancelar'] as const) {

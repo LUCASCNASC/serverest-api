@@ -95,7 +95,7 @@ O script antigo `test:regressao` continua disponível como alias de `test:regres
 
 ```bash
 npm test                                         # tudo
-npx playwright test tests/usuarios.spec.ts       # um arquivo só
+npx playwright test tests/usuarios/usuarios.spec.ts # um arquivo só
 npx playwright test -g "cancelar a compra"       # um teste só, pelo nome
 npm run report                                   # abre o relatório HTML da última execução
 ```
@@ -149,12 +149,12 @@ uma instância local isolada e descartável, depois de iniciá-la em `http://127
 
 ```powershell
 $env:BASE_URL="http://127.0.0.1:3000"; $env:TESTAR_CONCORRENCIA="1"
-npx playwright test tests/integridade-do-carrinho.spec.ts --grep "última unidade" --retries=0
+npx playwright test tests/carrinhos/integridade-do-carrinho.spec.ts --grep "última unidade" --retries=0
 Remove-Item Env:TESTAR_CONCORRENCIA
 ```
 
 ```bash
-BASE_URL=http://127.0.0.1:3000 TESTAR_CONCORRENCIA=1 npx playwright test tests/integridade-do-carrinho.spec.ts --grep "última unidade" --retries=0
+BASE_URL=http://127.0.0.1:3000 TESTAR_CONCORRENCIA=1 npx playwright test tests/carrinhos/integridade-do-carrinho.spec.ts --grep "última unidade" --retries=0
 ```
 
 O teste usa requisições HTTP concorrentes do Playwright e verifica que só uma compra seja aceita.
@@ -216,7 +216,7 @@ As Actions são fixadas por SHA e o Dependabot propõe atualizações semanais p
 
 **Bloqueio de merge:** configure nas regras da branch `main` os checks `Lint e tipos`, `Smoke tests` e os dois checks `Regressão (shard ...)`. A disponibilidade da API pública é somente informativa; não a marque como obrigatória. Também não marque `Consolidar resultados` como obrigatório: ele existe para publicar o diagnóstico mesmo quando algum job falha.
 
-**Outro ambiente:** para rodar a pipeline contra outro endereço, crie a variável `BASE_URL` em **Settings** → **Secrets and variables** → **Actions** → **Variables**. Sem ela, a pipeline usa `https://serverest.dev`.
+**Outro ambiente:** a variável `BASE_URL` em **Settings** → **Secrets and variables** → **Actions** → **Variables** altera apenas a verificação informativa de disponibilidade. Os jobs de testes sempre usam suas instâncias locais isoladas.
 
 ## Organização
 
@@ -225,23 +225,23 @@ src/
   api/serverest.ts      → uma classe por recurso (usuarios, login, produtos, carrinhos); só faz as requisições
   dados/fabrica.ts      → gera usuários e produtos novos, com dados únicos
   dados/mensagens.ts    → mensagens esperadas da API, em um só lugar
-  fixtures.ts           → injeta a API nos testes, prepara massa e limpa tudo no final
+  fixtures.ts           → injeta a API e prepara as pré-condições dos testes
+  massa.ts              → registra recursos e executa a limpeza ao final
   verificacoes.ts       → verificações reaproveitadas (conferir estoque, ler o conteúdo do token)
   tipos.ts              → formatos dos dados enviados e das respostas da API
 tests/
-  fluxo-de-compra.spec.ts         → fluxo do desafio e cenários críticos (@desafio-tecnico, @regression e @critical)
-  regras-do-carrinho.spec.ts      → regras do carrinho, limites e autorização
-  ciclo-do-carrinho.spec.ts       → repetição de operações e novas compras
-  integridade-do-carrinho.spec.ts → isolamento entre clientes e proteção dos dados ligados ao carrinho
-  usuarios.spec.ts                → cadastro e login dos perfis administrador e comum
-  produtos.spec.ts                → validações, permissões e compra entre perfis
+  carrinhos/            → fluxo de compra, regras, ciclo e integridade do carrinho
+  usuarios/             → cadastro e login dos perfis administrador e comum
+  produtos/             → validações, permissões e compra entre perfis
   smoke/
     login.spec.ts                 → autenticação e token
-    users.spec.ts                 → listagem, cadastro, consulta, atualização e exclusão
-    products.spec.ts              → listagem, cadastro, consulta, atualização e exclusão
-    carts.spec.ts                 → listagem, cadastro, consulta, cancelamento e conclusão
+    usuarios.spec.ts              → listagem, cadastro, consulta, atualização e exclusão
+    produtos.spec.ts              → listagem, cadastro, consulta, atualização e exclusão
+    carrinhos.spec.ts             → listagem, cadastro, consulta, cancelamento e conclusão
 
 .github/workflows/testes-api.yml  → pipeline: saúde da API e testes (GitHub Actions)
+docs/inventario-testes.html       → inventário dos casos e da estrutura
+evidencias/                       → relatório e imagens históricos
 tests-infra/                      → testes isolados da infraestrutura da suíte
 scripts/verificar-inventario.mjs  → compara inventário HTML à descoberta do Playwright
 .vscode/                          → extensões e configurações do editor compartilhadas pelo time
@@ -270,7 +270,7 @@ Decisões que vale explicar:
 
 São 93 testes descobertos, incluindo um cenário de concorrência opt-in que é ignorado por padrão.
 Todos têm a tag `@regression`. A tag `@critical` seleciona um subconjunto para checks mais rápidos;
-as outras tags aparecem na coluna ao lado. Veja também o [inventário de testes](inventario-testes.html).
+as outras tags aparecem na coluna ao lado. Veja também o [inventário de testes](docs/inventario-testes.html).
 
 **Cobertura adicional** (`cobertura-adicional.spec.ts`): autorização em produtos e conclusão de
 compra; isolamento entre clientes; alteração de senha e e-mail; campos ausentes e tipos inválidos;
@@ -278,12 +278,12 @@ filtros e IDs inexistentes; criação por `PUT` e repetição de exclusões.
 
 **Smoke tests por recurso** (`tests/smoke/`)
 
-| Arquivo            | Operações cobertas                                                                        |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| `login.spec.ts`    | Login válido e emissão de token para o usuário autenticado                                |
-| `users.spec.ts`    | Listar, cadastrar, consultar, atualizar e excluir usuário                                 |
-| `products.spec.ts` | Listar, cadastrar, consultar, atualizar e excluir produto                                 |
-| `carts.spec.ts`    | Listar, cadastrar, consultar, cancelar e concluir compra, incluindo os efeitos no estoque |
+| Arquivo             | Operações cobertas                                                                        |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| `login.spec.ts`     | Login válido e emissão de token para o usuário autenticado                                |
+| `usuarios.spec.ts`  | Listar, cadastrar, consultar, atualizar e excluir usuário                                 |
+| `produtos.spec.ts`  | Listar, cadastrar, consultar, atualizar e excluir produto                                 |
+| `carrinhos.spec.ts` | Listar, cadastrar, consultar, cancelar e concluir compra, incluindo os efeitos no estoque |
 
 **Fluxo de compra**, o fluxo obrigatório do desafio (`fluxo-de-compra.spec.ts`)
 

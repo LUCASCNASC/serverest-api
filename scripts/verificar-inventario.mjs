@@ -29,7 +29,7 @@ export function validarInventario(relatorio, html) {
   const ids = new Set();
   for (const [linha] of tabela[1].matchAll(/<tr\b[^>]*data-grupo="[^"]+"[^>]*>[\s\S]*?<\/tr>/g)) {
     const id = linha.match(/CT-\d+/)?.[0];
-    const arquivo = linha.match(/href="tests\/([^"]+\.spec\.ts)"/)?.[1];
+    const arquivo = linha.match(/href="\.\.\/tests\/([^"]+\.spec\.ts)"/)?.[1];
     const titulo = linha
       .match(/data-titulo="([^"]+)"/)?.[1]
       ?.replaceAll('&quot;', '"')
@@ -67,7 +67,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     { encoding: 'utf8' },
   );
   const relatorio = JSON.parse(saida);
-  const total = validarInventario(relatorio, readFileSync('inventario-testes.html', 'utf8'));
+  const total = validarInventario(relatorio, readFileSync('docs/inventario-testes.html', 'utf8'));
   process.stdout.write(
     `Inventário validado: ${total} casos, por título, arquivo e conjunto de tags.\n`,
   );

@@ -1,8 +1,8 @@
-import { test, expect } from '../src/fixtures';
-import { novoUsuarioAdministrador, novoUsuarioComum } from '../src/dados/fabrica';
-import { MENSAGENS } from '../src/dados/mensagens';
-import { lerConteudoDoJwt } from '../src/verificacoes';
-import type { Usuario } from '../src/tipos';
+import { test, expect } from '../../src/fixtures';
+import { novoUsuarioAdministrador, novoUsuarioComum } from '../../src/dados/fabrica';
+import { MENSAGENS } from '../../src/dados/mensagens';
+import { lerConteudoDoJwt } from '../../src/verificacoes';
+import type { Usuario } from '../../src/tipos';
 
 /**
  * A ServeRest tem dois perfis de usuário:

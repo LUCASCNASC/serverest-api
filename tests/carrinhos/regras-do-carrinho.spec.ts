@@ -1,7 +1,7 @@
-import { test, expect } from '../src/fixtures';
-import { MENSAGENS } from '../src/dados/mensagens';
-import { conferirEstoque } from '../src/verificacoes';
-import { novoUsuarioComum } from '../src/dados/fabrica';
+import { test, expect } from '../../src/fixtures';
+import { MENSAGENS } from '../../src/dados/mensagens';
+import { conferirEstoque } from '../../src/verificacoes';
+import { novoUsuarioComum } from '../../src/dados/fabrica';
 
 /**
  * Regras de negócio do carrinho que, se quebrarem, geram prejuízo real:

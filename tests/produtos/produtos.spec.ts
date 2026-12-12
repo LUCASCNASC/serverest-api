@@ -1,6 +1,6 @@
-import { test, expect } from '../src/fixtures';
-import { novoProduto } from '../src/dados/fabrica';
-import { MENSAGENS } from '../src/dados/mensagens';
+import { test, expect } from '../../src/fixtures';
+import { novoProduto } from '../../src/dados/fabrica';
+import { MENSAGENS } from '../../src/dados/mensagens';
 
 test.describe('Permissões do administrador', { tag: '@regression' }, () => {
   for (const campo of ['preco', 'quantidade'] as const) {

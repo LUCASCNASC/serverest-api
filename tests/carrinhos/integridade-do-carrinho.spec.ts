@@ -1,6 +1,6 @@
-import { test, expect } from '../src/fixtures';
-import { MENSAGENS } from '../src/dados/mensagens';
-import { conferirEstoque } from '../src/verificacoes';
+import { test, expect } from '../../src/fixtures';
+import { MENSAGENS } from '../../src/dados/mensagens';
+import { conferirEstoque } from '../../src/verificacoes';
 
 if (process.env.TESTAR_CONCORRENCIA === '1') {
   const baseURL = new URL(process.env.BASE_URL ?? 'https://serverest.dev');

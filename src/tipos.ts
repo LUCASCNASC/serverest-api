@@ -27,7 +27,7 @@ export interface ItemDoCarrinho {
 }
 
 /** Item retornado pelo GET /carrinhos: a API acrescenta o preço unitário. */
-export interface ItemDoCarrinhoRetornado extends ItemDoCarrinho {
+interface ItemDoCarrinhoRetornado extends ItemDoCarrinho {
   precoUnitario: number;
 }
 

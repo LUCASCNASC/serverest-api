@@ -24,7 +24,7 @@ import type {
  * de sucesso, use `jsonSucesso()`, que rejeita respostas HTTP não bem-sucedidas.
  * Os tipos descrevem o contrato esperado, sem validar o formato em runtime.
  */
-export type Resposta<CorpoDeSucesso> = Omit<APIResponse, 'json'> & {
+type Resposta<CorpoDeSucesso> = Omit<APIResponse, 'json'> & {
   json(): Promise<unknown>;
   jsonSucesso(): Promise<CorpoDeSucesso>;
 };

@@ -30,11 +30,11 @@ export function novoUsuarioComum(): Usuario {
   return novoUsuario('false');
 }
 
-export function novoProduto(quantidadeEmEstoque = 10): Produto {
+export function novoProduto(): Produto {
   return {
     nome: `${faker.commerce.productName()} ${sufixoUnico()}`,
     preco: faker.number.int({ min: 10, max: 1000 }),
     descricao: faker.commerce.productDescription(),
-    quantidade: quantidadeEmEstoque,
+    quantidade: 10,
   };
 }

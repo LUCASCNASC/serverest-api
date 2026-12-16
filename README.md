@@ -1,5 +1,7 @@
 # Testes de API – Fluxo de compra ServeRest
 
+[English](README.en.md) | Português
+
 Automação do fluxo principal de negócio da [ServeRest](https://serverest.dev) com **Playwright + TypeScript**:
 cadastro de usuário → login → cadastro de produtos → carrinho (criar, consultar e encerrar).
 
@@ -12,7 +14,7 @@ cadastro de usuário → login → cadastro de produtos → carrinho (criar, con
 | [Playwright Test](https://playwright.dev) | 1.64      | Tem cliente HTTP próprio (`APIRequestContext`), fixtures para preparar e limpar a massa, `test.step` para deixar o fluxo legível no relatório, tags, paralelismo, novas tentativas e trace das requisições, tudo sem bibliotecas extras. Se o projeto crescer para testes de tela, é a mesma ferramenta. |
 | TypeScript                                | 6.0       | Tipagem dos dados enviados e das respostas da API: o editor sugere os campos e um nome errado é acusado antes de rodar.                                                                                                                                                                                  |
 | Node.js                                   | 22+       | Ambiente de execução.                                                                                                                                                                                                                                                                                    |
-| [Faker](https://fakerjs.dev)              | 10        | Gera dados realistas em português (nomes, produtos), já que a base é zerada toda noite e tudo precisa ser criado na hora.                                                                                                                                                                                |
+| [Faker](https://fakerjs.dev)              | 10        | Gera dados realistas em português (nomes e produtos) para a massa criada em cada teste.                                                                                                                                                                                                                  |
 | ESLint + `eslint-plugin-playwright`       | 10 / 2.12 | Acusa `await` esquecido (que faz o teste passar sem validar nada) e tags inválidas.                                                                                                                                                                                                                      |
 | Prettier                                  | 3         | Formatação padronizada entre as pessoas que mantêm o projeto.                                                                                                                                                                                                                                            |
 
@@ -41,7 +43,7 @@ git --version
 ### 2. Baixe o projeto e instale as dependências
 
 ```bash
-git clone <url-do-repositorio>
+git clone https://github.com/LUCASCNASC/serverest-api.git
 cd serverest-api
 npm ci
 ```
@@ -54,7 +56,7 @@ Como os testes são só de API, **não é preciso** rodar `npx playwright instal
 
 ```bash
 npm run verificar   # tipos, lint, formatação, infraestrutura e inventário
-npm test            # todos os testes devem passar
+npm test            # executa a suíte; o teste de concorrência é opt-in
 ```
 
 ### 4. (Recomendado) Configure o VS Code
@@ -85,7 +87,7 @@ Cada teste tem uma ou mais categorias:
 ```bash
 npm run test:regression   # todos os testes com @regression
 npm run test:critical     # cenários @critical
-npm run test:smoke        # só @smoke (cerca de 15 segundos)
+npm run test:smoke        # só @smoke
 npm run test:desafio      # só @desafio-tecnico
 ```
 
@@ -139,7 +141,8 @@ BASE_URL=http://localhost:3000 npm test
 $env:BASE_URL="http://localhost:3000"; npm test
 ```
 
-O servidor local é iniciado automaticamente quando `BASE_URL` não foi definido. Se a porta 3000 já
+Fora da CI, o servidor local é iniciado automaticamente quando `BASE_URL` não foi definido. Na CI,
+`BASE_URL` é obrigatório. Se a porta 3000 já
 estiver ocupada, o Playwright falha sem reutilizar outro serviço; libere a porta ou configure
 explicitamente `BASE_URL` para a instância que deseja testar.
 
@@ -164,13 +167,13 @@ semanal ou manual, com 10 repetições, e seu resultado real aparece no resumo e
 
 ### Problemas comuns
 
-| Sintoma                                 | Causa provável                                     | O que fazer                                                                                                    |
-| --------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `ECONNRESET` ou timeout                 | Instabilidade do ambiente público                  | Fora da CI, o teste é repetido 1 vez. Na CI não há retry, para que falhas intermitentes não fiquem mascaradas. |
-| Status `429` (Too Many Requests)        | Muitas requisições simultâneas ao ambiente público | Não aumente o número de `workers` ao testar contra o ambiente público. A CI usa uma instância local isolada.   |
-| Teste marcado como `flaky` no relatório | Falhou na 1ª tentativa e passou na 2ª localmente   | Investigue se o mesmo teste falha repetidamente; a CI falha na primeira tentativa e mantém o sinal visível.    |
-| Falhas perto da meia-noite              | A base da ServeRest é apagada toda noite           | Rode novamente depois do reset.                                                                                |
-| Erro de sintaxe ao instalar ou rodar    | Versão do Node abaixo da 22                        | Atualize o Node (veja o passo 1).                                                                              |
+| Sintoma                                       | Causa provável                                     | O que fazer                                                                                                    |
+| --------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `ECONNRESET` ou timeout                       | Instabilidade do ambiente público                  | Fora da CI, o teste é repetido 1 vez. Na CI não há retry, para que falhas intermitentes não fiquem mascaradas. |
+| Status `429` (Too Many Requests)              | Muitas requisições simultâneas ao ambiente público | Não aumente o número de `workers` ao testar contra o ambiente público. A CI usa uma instância local isolada.   |
+| Teste marcado como `flaky` no relatório       | Falhou na 1ª tentativa e passou na 2ª localmente   | Investigue se o mesmo teste falha repetidamente; a CI falha na primeira tentativa e mantém o sinal visível.    |
+| Falhas perto da meia-noite no serviço público | A base pública da ServeRest é apagada toda noite   | Rode novamente depois do reset.                                                                                |
+| Erro de sintaxe ao instalar ou rodar          | Versão do Node abaixo da 22                        | Atualize o Node (veja o passo 1).                                                                              |
 
 ## Pipeline (GitHub Actions)
 
@@ -233,6 +236,7 @@ tests/
   carrinhos/            → fluxo de compra, regras, ciclo e integridade do carrinho
   usuarios/             → cadastro e login dos perfis administrador e comum
   produtos/             → validações, permissões e compra entre perfis
+  cobertura-adicional.spec.ts → autorização, validações, filtros e ciclo dos recursos
   smoke/
     login.spec.ts                 → autenticação e token
     usuarios.spec.ts              → listagem, cadastro, consulta, atualização e exclusão
@@ -393,7 +397,7 @@ mesma estratégia de dados únicos e limpeza:
 
   São defeitos da documentação, não critérios para alterar o comportamento da API. Os testes registram o status HTTP e o corpo efetivamente observado; os casos de exclusão bloqueada confirmam também que o recurso continua disponível.
 
-- **O ambiente público usado por execuções locais é compartilhado.** Ele pode derrubar conexões (`ECONNRESET`), responder `429 Too Many Requests` ou ser reiniciado à noite. Para reduzir a exposição, a CI executa em instâncias locais efêmeras e independentes; execuções locais continuam podendo apontar para o serviço público por padrão.
+- **O ambiente público é compartilhado.** Ele pode derrubar conexões (`ECONNRESET`), responder `429 Too Many Requests` ou ser reiniciado à noite. Por padrão, as execuções locais e os jobs de teste da CI usam instâncias locais; o serviço público só é usado nos testes quando `BASE_URL` é configurado explicitamente.
 - **Retries não devem mascarar instabilidade.** Localmente, um retry ajuda a investigar: o Playwright marca como `flaky` o teste que passa na segunda tentativa. Na CI, retries são zero e a primeira falha fica visível, inclusive no flaky-hunt.
 - **Dados expostos sem autenticação.** O `GET /carrinhos` é público e lista os carrinhos de _todos_ os usuários, e o `GET /usuarios` devolve inclusive a senha de cada usuário. Como a ServeRest é uma ferramenta de estudo, isso deve ser intencional, mas num sistema real seria um problema grave de privacidade e segurança, e eu reportaria.
 - **O token carrega a senha em texto aberto.** O JWT do login traz no conteúdo o e-mail **e a senha** do usuário, legíveis por qualquer pessoa que tenha o token. Num sistema real, isso seria um achado de segurança grave.
@@ -412,13 +416,13 @@ A lista dos cenários está em [Cenários automatizados](#cenários-automatizado
 
 ### O que decidi não testar (e por quê)
 
-| Fora do escopo                                                                                     | Justificativa                                                                                                                                                                                                                        |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| CRUD completo de usuários e produtos (editar usuário, listagens com filtros, exclusão com sucesso) | O objetivo é a integração do fluxo de compra. De usuários e produtos, testei o que o fluxo usa ou o que afeta o carrinho: cadastro, login, permissões, alteração de preço e exclusões bloqueadas. O restante seriam suítes próprias. |
-| Expiração real do token                                                                            | Exigiria esperar 10 minutos a cada execução. O custo é alto para pouco ganho, e o caso "sem token" já cobre a rejeição.                                                                                                              |
-| Carga e performance                                                                                | Gerar carga num serviço público e gratuito prejudica outras pessoas e não daria medições confiáveis.                                                                                                                                 |
-| Validação formal de schema (JSON Schema)                                                           | As comparações de corpo inteiro com `toEqual` já pegam campo faltando, sobrando ou com valor errado nos pontos críticos. Uma biblioteca de schema traria mais complexidade do que valor para este escopo.                            |
-| Segurança aprofundada (injeção, força bruta, varredura de vulnerabilidades)                        | Foge do escopo funcional do desafio. Os achados de exposição de dados estão registrados nos riscos.                                                                                                                                  |
+| Fora do escopo                                                              | Justificativa                                                                                                                                                                                             |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cobertura exaustiva de usuários e produtos                                  | Há testes de CRUD, filtros e exclusões, mas eles não esgotam todas as combinações e regras possíveis.                                                                                                     |
+| Expiração real do token                                                     | Exigiria esperar 10 minutos a cada execução na configuração padrão. O teste sem token cobre apenas a ausência de credenciais, não a expiração.                                                            |
+| Carga e performance                                                         | Gerar carga num serviço público e gratuito prejudica outras pessoas e não daria medições confiáveis.                                                                                                      |
+| Validação formal de schema (JSON Schema)                                    | As comparações de corpo inteiro com `toEqual` já pegam campo faltando, sobrando ou com valor errado nos pontos críticos. Uma biblioteca de schema traria mais complexidade do que valor para este escopo. |
+| Segurança aprofundada (injeção, força bruta, varredura de vulnerabilidades) | Foge do escopo funcional do desafio. Os achados de exposição de dados estão registrados nos riscos.                                                                                                       |
 
 ### Próximos passos
 
@@ -470,7 +474,7 @@ Depois de achar a causa, eu garantiria que o problema não volta:
 
 ## Evidências
 
-A pasta [`evidencias/`](evidencias/) contém evidências arquivadas de uma execução anterior contra `https://serverest.dev` (**26 testes, 26 passando, 0 flaky**). A suíte atual tem 56 testes descobertos, incluindo um opt-in; o relatório atualizado é publicado como artefato pela pipeline.
+A pasta [`evidencias/`](evidencias/) contém evidências arquivadas de uma execução anterior contra `https://serverest.dev` (**26 testes, 26 passando, 0 flaky**). A suíte atual tem 93 testes descobertos, incluindo um opt-in; o relatório atualizado é publicado como artefato pela pipeline.
 
 | Arquivo                                                                         | O que é                                                                                                    |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -489,14 +493,16 @@ A pasta [`evidencias/`](evidencias/) contém evidências arquivadas de uma execu
 
 ![Visão geral do relatório arquivado com 26 testes passando](evidencias/01-visao-geral.png)
 
-Para gerar um novo relatório de evidências na mesma pasta:
+Para gerar e abrir um relatório atualizado sem sobrescrever as evidências históricas:
 
 ```bash
 # Linux / macOS / Git Bash
-PLAYWRIGHT_HTML_OUTPUT_DIR=evidencias/relatorio-html npx playwright test
+npm test
+npm run report
 ```
 
 ```powershell
 # Windows PowerShell
-$env:PLAYWRIGHT_HTML_OUTPUT_DIR="evidencias/relatorio-html"; npx playwright test
+npm test
+npm run report
 ```

@@ -5,14 +5,14 @@ import { MassaDeTeste, reportarFalhasDeLimpeza } from './massa';
 import type { ProdutoCadastrado, Usuario } from './tipos';
 
 /** Usuário já cadastrado e logado. */
-export interface UsuarioLogado {
+interface UsuarioLogado {
   dados: Usuario;
   idUsuario: string;
   token: string;
 }
 
 /** Administrador logado que já cadastrou produtos (10 unidades cada). */
-export interface AdminComProdutos extends UsuarioLogado {
+interface AdminComProdutos extends UsuarioLogado {
   produtos: ProdutoCadastrado[];
 }
 

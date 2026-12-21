@@ -21,22 +21,22 @@ export default defineConfig({
       }
     : {}),
 
-  // Cada teste cria a sua própria massa (usuário, produtos e carrinho),
-  // então eles podem rodar em paralelo sem um interferir no outro.
+  // Each test creates its own data (user, products, and cart),
+  // so tests can run in parallel without interfering with one another.
   fullyParallel: true,
 
-  // Limita a concorrência local; os jobs da CI ajustam workers conforme a suíte.
+  // Limits local concurrency; CI jobs set the worker count based on the suite.
   workers: 2,
 
-  // Evita subir um `test.only` esquecido para a pipeline.
+  // Prevents an accidentally committed `test.only` from reaching the pipeline.
   forbidOnly: !!process.env.CI,
 
-  // CI deve falhar na primeira tentativa para não mascarar instabilidade.
-  // Fora da CI, uma repetição ajuda durante o desenvolvimento e fica marcada como flaky.
+  // CI should fail on the first attempt so retries do not mask instability.
+  // Outside CI, one retry helps during development and marks the test as flaky.
   retries: process.env.CI ? 0 : 1,
 
-  // Na pipeline (GitHub Actions), o reporter "github" também marca as falhas
-  // direto na tela do Pull Request, na linha do teste que quebrou.
+  // In GitHub Actions, the "github" reporter also annotates failures
+  // on the Pull Request, next to the line where the test failed.
   reporter: process.env.CI
     ? [['github'], ['list'], ['blob']]
     : [['list'], ['html', { open: 'never' }]],
@@ -44,8 +44,8 @@ export default defineConfig({
   use: {
     baseURL,
     extraHTTPHeaders: { Accept: 'application/json' },
-    // Quando um teste falha, guarda cada requisição e resposta (URL, headers e
-    // corpo) no relatório. Para investigar, abra o relatório e clique no trace.
+    // On failure, records each request and response (URL, headers, and body)
+    // in the report. Open the report and select the trace to investigate.
     trace: 'retain-on-failure',
   },
 });

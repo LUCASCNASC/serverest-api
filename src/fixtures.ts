@@ -4,14 +4,14 @@ import { novoProduto, novoUsuarioAdministrador, novoUsuarioComum } from './dados
 import { MassaDeTeste, reportarFalhasDeLimpeza } from './massa';
 import type { ProdutoCadastrado, Usuario } from './tipos';
 
-/** Usuário já cadastrado e logado. */
+/** A registered and authenticated user. */
 interface UsuarioLogado {
   dados: Usuario;
   idUsuario: string;
   token: string;
 }
 
-/** Administrador logado que já cadastrou produtos (10 unidades cada). */
+/** An authenticated administrator who has already created products (10 units each). */
 interface AdminComProdutos extends UsuarioLogado {
   produtos: ProdutoCadastrado[];
 }
@@ -22,11 +22,11 @@ type Fixtures = {
   adminLogado: UsuarioLogado;
   adminComProdutos: AdminComProdutos;
   clienteLogado: UsuarioLogado;
-  /** Um segundo cliente, para cenários com mais de um comprador. */
+  /** A second customer for scenarios involving multiple buyers. */
   outroClienteLogado: UsuarioLogado;
 };
 
-/** Pré-condição: cadastra e loga o usuário, já anotando tudo para a limpeza. */
+/** Precondition: registers and logs in the user, recording resources for cleanup. */
 async function cadastrarELogar(api: ServeRest, massa: MassaDeTeste, usuario: Usuario) {
   const cadastro = await api.usuarios.cadastrar(usuario);
   expect(cadastro.status(), 'pré-condição: cadastrar usuário').toBe(201);
@@ -52,9 +52,9 @@ export const test = base.extend<Fixtures>({
     await reportarFalhasDeLimpeza(await massa.limpar(api), testInfo);
   },
 
-  // As fixtures abaixo são pré-condições: cadastro, login e produto aqui são só
-  // o caminho para chegar ao que o teste quer validar. Quem valida esses passos
-  // em detalhe são o fluxo de compra e a suíte de usuários.
+  // The fixtures below provide preconditions: registration, login, and product
+  // creation are only setup for the behavior under test. The purchase flow and
+  // user suite validate those steps in detail.
 
   adminLogado: async ({ api, massa }, use) => {
     await use(await cadastrarELogar(api, massa, novoUsuarioAdministrador()));

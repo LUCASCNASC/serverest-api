@@ -6,18 +6,18 @@ import type { ServeRest } from '../../src/api/serverest';
 import type { Carrinho, ItemDoCarrinho, ProdutoCadastrado } from '../../src/tipos';
 
 /**
- * Fluxo principal de negócio da ServeRest:
- *   1. cadastrar usuário → 2. login (token) → 3. cadastrar produtos (IDs)
- *   → 4. criar, consultar e encerrar o carrinho.
+ * ServeRest's main business flow:
+ *   1. register a user -> 2. log in (token) -> 3. create products (IDs)
+ *   -> 4. create, inspect, and close the cart.
  *
- * Os passos 1 a 3 rodam no beforeEach e alimentam as variáveis abaixo, que
- * são usadas no passo 4. Como a base é zerada toda noite, todos os dados são
- * criados aqui mesmo, a cada execução.
+ * Steps 1 to 3 run in beforeEach and populate the variables below, which are
+ * used in step 4. Since the database is cleared nightly, all data is created
+ * here on every run.
  *
  * Tags:
- *   @desafio-tecnico → é exatamente o fluxo obrigatório pedido no desafio;
- *   @regression      → como todo teste, faz parte da suíte completa;
- *   @critical        → cenários repetidos na investigação semanal de flakiness.
+ *   @desafio-tecnico -> the required flow specified by the technical challenge;
+ *   @regression      -> included in the full test suite;
+ *   @critical        -> scenarios repeated in the weekly flakiness investigation.
  */
 test.describe('Fluxo de compra', { tag: ['@desafio-tecnico', '@regression', '@critical'] }, () => {
   let idUsuario: string;
@@ -89,8 +89,8 @@ test.describe('Fluxo de compra', { tag: ['@desafio-tecnico', '@regression', '@cr
     await test.step('4.3 Concluir a compra (DELETE /carrinhos/concluir-compra)', async () => {
       const resposta = await api.carrinhos.concluirCompra(token);
       expect(resposta.status()).toBe(200);
-      // Só o status não basta: a API também responde 200 quando NÃO há
-      // carrinho para excluir. É a mensagem que confirma a exclusão.
+      // The status alone is not enough: the API also returns 200 when there is
+      // NO cart to delete. The message confirms that the cart was deleted.
       expect(await resposta.json()).toEqual({ message: MENSAGENS.registroExcluido });
     });
 
@@ -132,8 +132,8 @@ test.describe('Fluxo de compra', { tag: ['@desafio-tecnico', '@regression', '@cr
   });
 
   // ---------------------------------------------------------------------------
-  // Passos reaproveitados pelos dois testes acima. Ficam dentro do describe
-  // para enxergar o token, o usuário e os produtos criados no beforeEach.
+  // Steps shared by the two tests above. They stay inside describe so they can
+  // access the token, user, and products created in beforeEach.
   // ---------------------------------------------------------------------------
 
   async function criarCarrinho(api: ServeRest, itens: ItemDoCarrinho[]) {
@@ -152,8 +152,8 @@ test.describe('Fluxo de compra', { tag: ['@desafio-tecnico', '@regression', '@cr
   }
 
   async function consultarCarrinho(api: ServeRest, idCarrinho: string, itens: ItemDoCarrinho[]) {
-    // O carrinho esperado é calculado a partir do que cadastramos: preço
-    // unitário vem do produto, e os totais são a soma dos itens.
+    // Calculate the expected cart from the submitted items: unit prices come
+    // from the products, and totals are the sum of the item values.
     const carrinhoEsperado: Carrinho = {
       _id: idCarrinho,
       idUsuario,

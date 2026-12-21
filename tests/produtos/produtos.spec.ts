@@ -107,9 +107,9 @@ test.describe('Permissões do administrador', { tag: '@regression' }, () => {
 
 test.describe('Permissões do usuário comum', { tag: '@regression' }, () => {
   test('não deve permitir que usuário comum cadastre produto', async ({ api, clienteLogado }) => {
-    // O token é válido (login funcionou), mas o perfil não tem permissão.
-    // A diferença entre 401 (quem é você?) e 403 (sei quem é, mas não pode)
-    // mostra que a API reconheceu o usuário e aplicou a regra de perfil.
+    // The token is valid (login succeeded), but this profile lacks permission.
+    // The difference between 401 (who are you?) and 403 (you are recognized,
+    // but not allowed) shows the API recognized the user and enforced the role.
     const resposta = await api.produtos.cadastrar(novoProduto(), clienteLogado.token);
 
     expect(resposta.status()).toBe(403);
@@ -156,8 +156,8 @@ test.describe('Permissões do usuário comum', { tag: '@regression' }, () => {
     adminComProdutos,
     clienteLogado,
   }) => {
-    // Integração entre os dois perfis: os IDs dos produtos vêm do admin,
-    // e o carrinho é criado com o token do cliente.
+    // This combines both profiles: product IDs come from the administrator,
+    // while the cart is created with the customer's token.
     const [produto] = adminComProdutos.produtos;
     let idCarrinho: string;
 

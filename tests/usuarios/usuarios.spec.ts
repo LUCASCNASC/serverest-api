@@ -5,13 +5,13 @@ import { lerConteudoDoJwt } from '../../src/verificacoes';
 import type { Usuario } from '../../src/tipos';
 
 /**
- * A ServeRest tem dois perfis de usuário:
- *   - administrador: gerencia o catálogo (cadastra produtos);
- *   - comum: o cliente, que só compra.
+ * ServeRest has two user profiles:
+ *   - administrator: manages the catalog (creates products);
+ *   - regular user: the customer, who can only make purchases.
  *
- * Cadastro e login funcionam igual para os dois, então rodam os mesmos testes
- * para cada perfil. O que muda entre eles são as permissões, que ficam em
- * blocos separados no final.
+ * Registration and login work the same way for both, so the same tests run
+ * for each profile. Their permissions differ and are covered in separate
+ * sections below.
  */
 const PERFIS = [
   { nome: 'administrador', novoUsuario: novoUsuarioAdministrador },
@@ -67,8 +67,8 @@ for (const perfil of PERFIS) {
         });
         massa.guardarToken(idUsuario, corpo.authorization);
 
-        // O token é um JWT. Abrindo o conteúdo dele, conferimos que foi
-        // emitido para o usuário que fez login, e não para qualquer outro.
+        // The token is a JWT. Decode its payload to verify it was issued
+        // for the user who logged in, not for someone else.
         expect(lerConteudoDoJwt(corpo.authorization).email).toBe(usuario.email);
       });
     });

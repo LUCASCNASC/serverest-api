@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { fakerPT_BR as faker } from '@faker-js/faker';
 import type { Produto, Usuario } from '../tipos';
 
-// A base da ServeRest é apagada toda noite, então nenhum teste pode contar
-// com dados pré-existentes. Tudo é criado na hora, com valores únicos para
-// não colidir com o que outras pessoas cadastram no mesmo ambiente durante o dia
-// (e-mail de usuário e nome de produto não podem se repetir).
+// The ServeRest database is cleared every night, so tests must not rely
+// on pre-existing data. Everything is created at runtime with unique values
+// to avoid collisions with data created by others in the shared environment
+// (user emails and product names must be unique).
 
 function sufixoUnico(): string {
   return randomUUID().replaceAll('-', '');
@@ -20,12 +20,12 @@ function novoUsuario(administrador: Usuario['administrador']): Usuario {
   };
 }
 
-/** Administrador: o único perfil que pode cadastrar produtos. */
+/** Administrator: the only profile allowed to create products. */
 export function novoUsuarioAdministrador(): Usuario {
   return novoUsuario('true');
 }
 
-/** Usuário comum (cliente): pode comprar, mas não pode cadastrar produtos. */
+/** Regular user (customer): can make purchases but cannot create products. */
 export function novoUsuarioComum(): Usuario {
   return novoUsuario('false');
 }

@@ -1,5 +1,5 @@
-// Mensagens retornadas pela ServeRest, centralizadas para não espalhar textos
-// pelos testes. Se a API mudar uma mensagem, o ajuste é feito em um só lugar.
+// Messages returned by ServeRest are centralized here instead of being repeated
+// throughout the tests. If an API message changes, update it in one place.
 
 export const MENSAGENS = {
   cadastroComSucesso: 'Cadastro realizado com sucesso',
@@ -15,7 +15,7 @@ export const MENSAGENS = {
   registroAlterado: 'Registro alterado com sucesso',
   produtoEmCarrinho: 'Não é permitido excluir produto que faz parte de carrinho',
   usuarioComCarrinho: 'Não é permitido excluir usuário com carrinho cadastrado',
-  // Erro de validação de campo: a chave da resposta é o caminho do campo.
+  // Field validation errors use the field path as the response key.
   quantidadeNaoPositiva: 'produtos[0].quantidade deve ser um número positivo',
   nomeDeProdutoRepetido: 'Já existe produto com esse nome',
   estoqueInsuficiente: 'Produto não possui quantidade suficiente',

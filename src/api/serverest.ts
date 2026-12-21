@@ -14,15 +14,15 @@ import type {
   UsuarioCadastrado,
 } from '../tipos';
 
-// Uma classe por recurso da API. Elas só fazem as requisições e devolvem a
-// resposta crua: quem decide o que é certo ou errado (as asserções) é o teste.
-// O token sempre entra como parâmetro, para que fique visível no teste de onde
-// ele vem e para onde vai.
+// One class per API resource. These classes only send requests and return raw
+// responses; the tests decide what is correct through their assertions.
+// The token is always passed as a parameter so its origin and destination
+// remain explicit in each test.
 
 /**
- * O corpo bruto pode representar sucesso ou erro. Para acessar o tipo esperado
- * de sucesso, use `jsonSucesso()`, que rejeita respostas HTTP não bem-sucedidas.
- * Os tipos descrevem o contrato esperado, sem validar o formato em runtime.
+ * The raw body may represent either a success or an error. Use `jsonSucesso()`
+ * to access the expected success type; it rejects unsuccessful HTTP responses.
+ * These types describe the expected contract but do not validate it at runtime.
  */
 type Resposta<CorpoDeSucesso> = Omit<APIResponse, 'json'> & {
   json(): Promise<unknown>;
@@ -122,7 +122,7 @@ class ProdutosApi {
 class CarrinhosApi {
   constructor(private readonly request: APIRequestContext) {}
 
-  /** O token é opcional apenas para permitir testar a chamada sem autenticação. */
+  /** The token is optional only to allow testing this request without authentication. */
   cadastrar(produtos: ItemDoCarrinho[], token?: string) {
     return tipada<RespostaDeCadastro>(
       this.request.post('/carrinhos', {
@@ -140,7 +140,7 @@ class CarrinhosApi {
     return tipada<ListaDeCarrinhos>(this.request.get('/carrinhos', { params: { idUsuario } }));
   }
 
-  /** Exclui o carrinho do usuário do token. O estoque continua baixado. */
+  /** Deletes the cart belonging to the token's user. Stock remains reduced. */
   concluirCompra(token: string) {
     return tipada<RespostaComMensagem>(
       this.request.delete('/carrinhos/concluir-compra', {
@@ -149,7 +149,7 @@ class CarrinhosApi {
     );
   }
 
-  /** Exclui o carrinho do usuário do token e devolve os produtos ao estoque. */
+  /** Deletes the cart belonging to the token's user and returns products to stock. */
   cancelarCompra(token: string) {
     return tipada<RespostaComMensagem>(
       this.request.delete('/carrinhos/cancelar-compra', {

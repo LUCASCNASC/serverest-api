@@ -4,11 +4,11 @@ import { conferirEstoque } from '../../src/verificacoes';
 import { novoUsuarioComum } from '../../src/dados/fabrica';
 
 /**
- * Regras de negócio do carrinho que, se quebrarem, geram prejuízo real:
- * venda sem estoque, carrinho de outra pessoa, compra sem autenticação.
+ * Cart business rules whose failure could cause real losses:
+ * selling without stock, accessing another customer's cart, or buying without authentication.
  *
- * A fixture `adminComProdutos` já entrega um administrador logado (token) com 2 produtos
- * cadastrados (10 unidades cada), criados na hora para este teste.
+ * The `adminComProdutos` fixture provides an authenticated administrator (token)
+ * and two products (10 units each), created specifically for this test.
  */
 test.describe('Regras do carrinho', { tag: '@regression' }, () => {
   for (const tipo of ['malformado', 'adulterado'] as const) {
@@ -107,7 +107,7 @@ test.describe('Regras do carrinho', { tag: '@regression' }, () => {
     expect(segundo.status()).toBe(400);
     expect(await segundo.json()).toEqual({ message: MENSAGENS.maisDeUmCarrinho });
 
-    // O segundo carrinho rejeitado não pode ter mexido no estoque.
+    // The rejected second cart must not have changed the stock.
     await conferirEstoque(api, produtoB, produtoB.quantidade);
   });
 
@@ -235,7 +235,7 @@ test.describe('Regras do carrinho', { tag: '@regression' }, () => {
     api,
     adminComProdutos,
   }) => {
-    // Sem carrinho, a API mantém o status 200; a mensagem identifica o resultado real.
+    // With no cart, the API still returns status 200; the message identifies the actual outcome.
     const resposta = await api.carrinhos.concluirCompra(adminComProdutos.token);
 
     expect(resposta.status()).toBe(200);
@@ -254,8 +254,8 @@ test.describe('Regras do carrinho', { tag: '@regression' }, () => {
 });
 
 test.describe('Limites do estoque', { tag: '@regression' }, () => {
-  // Quantidade zero ou negativa é o caso mais perigoso: se fosse aceita, criar o
-  // carrinho "devolveria" unidades e o estoque AUMENTARIA sem nenhuma compra real.
+  // Zero or negative quantities are especially dangerous: if accepted, creating
+  // a cart would "return" units and INCREASE stock without an actual purchase.
   for (const quantidade of [0, -5]) {
     test(`não deve aceitar carrinho com quantidade ${quantidade}`, async ({
       api,
@@ -277,6 +277,6 @@ test.describe('Limites do estoque', { tag: '@regression' }, () => {
     });
   }
 
-  // O valor limite superior (comprar exatamente todo o estoque) é coberto no
-  // primeiro passo do teste de disputa de estoque, em integridade-do-carrinho.
+  // The upper boundary (buying exactly all available stock) is covered in the
+  // first step of the stock-race test in the cart-integrity suite.
 });

@@ -2,15 +2,15 @@ import type { TestInfo } from '@playwright/test';
 import type { ServeRest } from './api/serverest';
 
 /**
- * Anota tudo o que o teste criou para apagar no final.
+ * Records everything created by a test so it can be deleted afterward.
  *
- * Os dados são removidos ao final para evitar resíduos no ambiente e
- * manter cada execução independente da anterior.
+ * Removing test data prevents leftovers in the environment and keeps each
+ * execution independent from previous runs.
  */
 export class MassaDeTeste {
   private idsUsuarios: string[] = [];
   private tokensPorUsuario = new Map<string, string>();
-  // Cada produto guarda o token do admin que o criou: só ele pode excluí-lo.
+  // Each product stores its creator's admin token, since only that admin can delete it.
   private produtos: { idProduto: string; tokenAdmin: string }[] = [];
 
   guardarUsuario(idUsuario: string) {
@@ -63,9 +63,9 @@ export class MassaDeTeste {
       falhas.push(`${descricao}: ${ultimoErro}`);
     };
 
-    // A ordem importa: a API não deixa excluir produto que está em carrinho,
-    // nem usuário que tem carrinho. Então primeiro os carrinhos saem (cancelando,
-    // para o estoque voltar), depois os produtos e por último os usuários.
+    // Order matters: the API will not delete products in a cart or users who
+    // have a cart. Cancel carts first to restore stock, then delete products,
+    // and finally delete users.
     for (const token of this.tokensPorUsuario.values()) {
       await executarLimpeza('Cancelar carrinho do token de teste', () =>
         api.carrinhos.cancelarCompra(token),

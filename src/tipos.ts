@@ -1,10 +1,10 @@
-// Formatos dos dados que enviamos e recebemos da ServeRest.
+// Data formats sent to and received from ServeRest.
 
 export interface Usuario {
   nome: string;
   email: string;
   password: string;
-  // A API espera o booleano como texto.
+  // The API expects this boolean value as a string.
   administrador: 'true' | 'false';
 }
 
@@ -15,18 +15,18 @@ export interface Produto {
   quantidade: number;
 }
 
-/** Produto já cadastrado na API, com o `_id` gerado por ela. */
+/** A product already registered with the API-generated `_id`. */
 export interface ProdutoCadastrado extends Produto {
   _id: string;
 }
 
-/** Item enviado no corpo do POST /carrinhos. */
+/** An item sent in the POST /carrinhos request body. */
 export interface ItemDoCarrinho {
   idProduto: string;
   quantidade: number;
 }
 
-/** Item retornado pelo GET /carrinhos: a API acrescenta o preço unitário. */
+/** An item returned by GET /carrinhos; the API adds the unit price. */
 interface ItemDoCarrinhoRetornado extends ItemDoCarrinho {
   precoUnitario: number;
 }
@@ -40,21 +40,21 @@ export interface Carrinho {
 }
 
 // ---------------------------------------------------------------------------
-// Corpos de resposta da API
+// API response bodies
 // ---------------------------------------------------------------------------
 
-/** Resposta só com mensagem: exclusões e erros (400, 401, 403). */
+/** A message-only response, used for deletions and errors (400, 401, 403). */
 export interface RespostaComMensagem {
   message: string;
 }
 
-/** POST de usuário, produto ou carrinho com sucesso. */
+/** A successful user, product, or cart POST response. */
 export interface RespostaDeCadastro extends RespostaComMensagem {
   _id: string;
 }
 
 export interface RespostaDeLogin extends RespostaComMensagem {
-  /** Token no formato "Bearer <jwt>", pronto para o header Authorization. */
+  /** A token in "Bearer <jwt>" format, ready for the Authorization header. */
   authorization: string;
 }
 
@@ -77,12 +77,12 @@ export interface ListaDeCarrinhos {
   carrinhos: Carrinho[];
 }
 
-/** Conteúdo do JWT devolvido no login. */
+/** The JWT payload returned by login. */
 export interface ConteudoDoToken {
   email: string;
   password: string;
-  /** Emitido em (segundos desde 1970). */
+  /** Issued at (seconds since the Unix epoch). */
   iat: number;
-  /** Expira em (segundos desde 1970). */
+  /** Expires at (seconds since the Unix epoch). */
   exp: number;
 }

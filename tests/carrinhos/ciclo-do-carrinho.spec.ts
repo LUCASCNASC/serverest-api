@@ -44,8 +44,8 @@ test.describe('Ciclo de vida do carrinho', { tag: ['@regression', '@critical'] }
     adminComProdutos,
     clienteLogado,
   }) => {
-    // A regra de "1 carrinho por usuário" precisa ser liberada ao concluir;
-    // senão o cliente só conseguiria comprar uma única vez na vida.
+    // The "one cart per user" restriction must be lifted after checkout;
+    // otherwise, a customer could only make one purchase ever.
     const [produtoA, produtoB] = adminComProdutos.produtos;
 
     await test.step('Primeira compra: criar o carrinho e concluir', async () => {

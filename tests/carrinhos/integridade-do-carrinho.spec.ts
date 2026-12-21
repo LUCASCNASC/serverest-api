@@ -10,11 +10,11 @@ if (process.env.TESTAR_CONCORRENCIA === '1') {
 }
 
 /**
- * O carrinho se liga a outros dados: ao cliente dono dele e aos produtos que
- * contém. Esta suíte garante que essas ligações não se quebram:
- *   - entre clientes: o que um faz não afeta o carrinho do outro;
- *   - com os dados vinculados: produto e usuário não somem nem mudam por baixo
- *     de um carrinho em andamento.
+ * A cart is linked to other data: its customer and the products it contains.
+ * This suite ensures those relationships remain intact:
+ *   - between customers: one customer's actions do not affect another's cart;
+ *   - with linked data: products and users cannot disappear or change
+ *     underneath an active cart.
  */
 test.describe('Integridade entre clientes', { tag: '@regression' }, () => {
   test('concluir a compra de um cliente não afeta o carrinho de outro', async ({
@@ -23,8 +23,8 @@ test.describe('Integridade entre clientes', { tag: '@regression' }, () => {
     clienteLogado,
     outroClienteLogado,
   }) => {
-    // O DELETE do carrinho não recebe ID: o carrinho excluído é o do dono do
-    // token. Se essa ligação falhar, um cliente apaga o carrinho de outro.
+    // Cart DELETE does not receive an ID: it deletes the cart belonging to the
+    // token's user. If this association fails, one customer could delete another's cart.
     const [produto] = adminComProdutos.produtos;
     let idCarrinhoDoOutro: string;
 
@@ -60,7 +60,7 @@ test.describe('Integridade entre clientes', { tag: '@regression' }, () => {
         precoTotal: produto.preco * 2,
       });
 
-      // E a reserva dele continua valendo: 1 unidade vendida + 2 reservadas.
+      // The reservation also remains: 1 unit sold plus 2 units reserved.
       await conferirEstoque(api, produto, produto.quantidade - 3);
     });
   });
@@ -71,13 +71,13 @@ test.describe('Integridade entre clientes', { tag: '@regression' }, () => {
     clienteLogado,
     outroClienteLogado,
   }) => {
-    // Versão sequencial (e por isso confiável) da disputa pela última unidade.
+    // A sequential (and therefore reliable) version of the last-unit race.
     const [produto] = adminComProdutos.produtos;
     const umaUnidade = [{ idProduto: produto._id, quantidade: 1 }];
 
-    // Este passo também cobre o valor limite: `estoque + 1` é recusado (em
-    // regras-do-carrinho), e exatamente `estoque` tem que ser aceito. Erros de
-    // ">" no lugar de ">=" aparecem justamente aqui.
+    // This also covers the boundary: `stock + 1` is rejected (in the
+    // cart-rules tests), while exactly `stock` must be accepted. Using `>`
+    // instead of `>=` would cause a failure here.
     await test.step('O primeiro cliente reserva exatamente todo o estoque', async () => {
       const resposta = await api.carrinhos.cadastrar(
         [{ idProduto: produto._id, quantidade: produto.quantidade }],
@@ -168,7 +168,7 @@ test.describe('Integridade dos dados vinculados ao carrinho', { tag: '@regressio
     adminComProdutos,
     clienteLogado,
   }) => {
-    // Se fosse permitido, o carrinho apontaria para um produto inexistente.
+    // If allowed, the cart would reference a product that no longer exists.
     const [produto] = adminComProdutos.produtos;
     const carrinho = await api.carrinhos.cadastrar(
       [{ idProduto: produto._id, quantidade: 1 }],
@@ -193,7 +193,7 @@ test.describe('Integridade dos dados vinculados ao carrinho', { tag: '@regressio
     adminComProdutos,
     clienteLogado,
   }) => {
-    // Se fosse permitido, o carrinho ficaria sem dono e o estoque, preso.
+    // If allowed, the cart would have no owner and its stock would remain reserved.
     const [produto] = adminComProdutos.produtos;
     const carrinho = await api.carrinhos.cadastrar(
       [{ idProduto: produto._id, quantidade: 1 }],
@@ -218,8 +218,8 @@ test.describe('Integridade dos dados vinculados ao carrinho', { tag: '@regressio
     adminComProdutos,
     clienteLogado,
   }) => {
-    // Regra de negócio confirmada na API: o preço fica "congelado" no carrinho.
-    // Se isso mudar, o cliente pode pagar um valor diferente do que viu.
+    // The API's business rule keeps the price "locked" in the cart.
+    // If this changes, the customer could pay a different price than expected.
     const [produto] = adminComProdutos.produtos;
     let idCarrinho: string;
 
@@ -233,8 +233,8 @@ test.describe('Integridade dos dados vinculados ao carrinho', { tag: '@regressio
     });
 
     await test.step('Administrador aumenta o preço do produto', async () => {
-      // O PUT substitui o produto inteiro: mantemos nome, descrição e o estoque
-      // atual (já sem as 2 unidades reservadas), mudando só o preço.
+      // PUT replaces the entire product: keep its name, description, and current
+      // stock (after reserving 2 units), and change only the price.
       const produtoComNovoPreco = {
         nome: produto.nome,
         descricao: produto.descricao,

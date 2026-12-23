@@ -7,6 +7,7 @@ cadastro de usuário → login → cadastro de produtos → carrinho (criar, con
 
 **Navegação rápida:** [Stack](#stack) · [Preparando o ambiente](#preparando-o-ambiente) · [Como rodar](#como-rodar) · [Pipeline](#pipeline-github-actions) · [Organização](#organização) · [Cenários automatizados](#cenários-automatizados) · [Análise de qualidade](#análise-de-qualidade) · [Desafio de investigação](#desafio-de-investigação) · [Evidências](#evidências)
 
+
 ## Stack
 
 | Ferramenta                                | Versão    | Por que escolhi                                                                                                                                                                                                                                                                                          |

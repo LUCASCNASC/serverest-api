@@ -9,7 +9,7 @@ cadastro de usuário → login → cadastro de produtos → carrinho (criar, con
 
 
 ## Stack
-
+ 
 | Ferramenta                                | Versão    | Por que escolhi                                                                                                                                                                                                                                                                                          |
 | ----------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Playwright Test](https://playwright.dev) | 1.64      | Tem cliente HTTP próprio (`APIRequestContext`), fixtures para preparar e limpar a massa, `test.step` para deixar o fluxo legível no relatório, tags, paralelismo, novas tentativas e trace das requisições, tudo sem bibliotecas extras. Se o projeto crescer para testes de tela, é a mesma ferramenta. |

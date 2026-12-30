@@ -19,7 +19,7 @@ register a user → log in → create products → create, inspect, and close a 
 | Prettier                                  | 3         | Consistent formatting.                                                                     |
 
 ## Getting started
-
+ 
 The project runs on Windows, Linux, and macOS. Install Node.js 22 or later, npm, and Git.
 VS Code is optional; the repository recommends the Playwright, ESLint, and Prettier extensions.
 Use [nvm](https://github.com/nvm-sh/nvm) or [nvm-windows](https://github.com/coreybutler/nvm-windows)
